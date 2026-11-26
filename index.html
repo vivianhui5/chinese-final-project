@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>哈佛传统地图</title>
+<title>哈佛传统地图 Harvard Traditions Map</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;700&display=swap" rel="stylesheet" />
@@ -29,6 +29,8 @@
     box-shadow: inset 0 0 0 3px var(--red), inset 0 0 0 5px var(--panel);
   }
   header h1 { margin: 0; font-family: var(--brush); font-weight: 400; font-size: 34px; letter-spacing: 4px; line-height: 1; }
+  header h1 .en-title { font-family: var(--font); font-size: 16px; letter-spacing: 0; color: var(--soft); margin-left: 6px; }
+  .en { color: var(--soft); }
   header .sub { font-size: 13px; color: var(--soft); margin-top: 4px; }
   .passport {
     margin-left: auto; display: flex; align-items: center; gap: 10px; padding: 6px 12px;
@@ -55,7 +57,8 @@
   }
   .stop.got .seal-sm { background: var(--red); color: var(--panel); box-shadow: inset 0 0 0 2px var(--panel); }
   .stop .name { font-family: var(--brush); font-size: 21px; line-height: 1.15; display: block; }
-  .stop .where { font-size: 12px; color: var(--soft); }
+  .stop .where { font-size: 12px; color: var(--soft); display: block; }
+  .stop .ename { font-size: 13px; font-weight: 700; display: block; margin-bottom: 1px; }
 
   /* ---------- 地图 ---------- */
   #map { flex: 1; background: var(--bg); }
@@ -84,7 +87,7 @@
     background: var(--panel); color: var(--ink); border-radius: 3px; border: 1px solid var(--ink);
     box-shadow: 3px 4px 0 #2b262233; font-family: var(--font);
   }
-  .leaflet-popup-content { margin: 16px 18px 14px; }
+  .leaflet-popup-content { margin: 16px 18px 14px; max-height: 52vh; overflow-y: auto; }
   .leaflet-popup-tip { background: var(--ink); }
   .leaflet-container a.leaflet-popup-close-button { color: var(--ink); }
   .card .head { display: flex; gap: 10px; align-items: flex-start; }
@@ -93,6 +96,8 @@
   .card .meta { margin: 8px 0; font-size: 12px; color: var(--soft); display: grid; gap: 2px; }
   .card .meta b { color: var(--ink); font-weight: 700; }
   .card p { margin: 0; font-size: 14px; line-height: 1.7; }
+  .card p.en { margin-top: 6px; font-size: 13px; line-height: 1.5; font-style: italic; }
+  .card .ename { font-weight: 700; font-size: 14px; margin-top: 2px; }
   .card .nav { display: flex; justify-content: space-between; margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); }
   .card .nav button { background: none; border: 1px solid var(--ink); padding: 4px 10px; cursor: pointer; border-radius: 2px; font-size: 13px; }
   .card .nav button:hover { background: var(--ink); color: var(--panel); }
@@ -132,49 +137,69 @@
 <header>
   <div class="logo">哈</div>
   <div>
-    <h1>哈佛传统地图</h1>
-    <div class="sub">走一走、看一看：哈佛的十个传统</div>
+    <h1>哈佛传统地图 <span class="en-title">Harvard Traditions Map</span></h1>
+    <div class="sub">走一走、看一看：哈佛的十个传统 · A walking tour of ten Harvard traditions</div>
   </div>
-  <div class="passport">集章 <b id="count">0 / 10</b></div>
+  <div class="passport">集章 Stamps <b id="count">0 / 10</b></div>
 </header>
 <main>
-  <aside id="list"><h2>路线 · 点击一站开始游览</h2></aside>
+  <aside id="list"><h2>路线 · 点击一站开始游览<br>Route · click a stop to begin</h2></aside>
   <div id="map"></div>
-  <button class="reset" id="reset">↺ 全景</button>
+  <button class="reset" id="reset">↺ 全景 Overview</button>
 </main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 // 按步行路线排序
 const STOPS = [
-  { name: "摸脚求好运", py: "mō jiǎo qiú hǎo yùn", seal: "脚", where: "约翰·哈佛雕像", when: "全年",
+  { en: "Rub John Harvard's Foot", whereEn: "John Harvard Statue", whenEn: "Year-round",
+    dEn: "Legend says rubbing the left foot of the John Harvard statue brings good luck, so it has been polished to a golden shine. It's also called the \"Statue of Three Lies.\"",
+    name: "摸脚求好运", py: "mō jiǎo qiú hǎo yùn", seal: "脚", where: "约翰·哈佛雕像", when: "全年",
     ll: [42.37443, -71.11721],
     d: "据说摸一摸约翰·哈佛雕像的左脚会带来好运，所以他的左脚被游客摸得金光闪闪。这座雕像也被叫做“三个谎言的雕像”。" },
-  { name: "中国石碑", py: "Zhōngguó shíbēi", seal: "碑", where: "哈佛园，博伊尔斯顿楼旁", when: "1936年至今",
+  { en: "The Chinese Stele", whereEn: "Harvard Yard, beside Boylston Hall", whenEn: "Since 1936",
+    dEn: "Chinese alumni gave this stone stele to Harvard for its 300th anniversary in 1936. It stands on the back of a bixi, a son of the dragon that looks like a giant turtle.",
+    name: "中国石碑", py: "Zhōngguó shíbēi", seal: "碑", where: "哈佛园，博伊尔斯顿楼旁", when: "1936年至今",
     ll: [42.37378, -71.11585],
     d: "1936年哈佛三百周年校庆时，中国校友赠送了这块石碑。石碑立在一只赑屃（bìxì）背上，赑屃是龙的儿子，样子像一只大乌龟。" },
-  { name: "毕业典礼", py: "bìyè diǎnlǐ", seal: "毕", where: "三百周年剧场", when: "每年五月底",
+  { en: "Commencement", whereEn: "Tercentenary Theatre", whenEn: "Late May every year",
+    dEn: "Commencement is held on the big lawn between Widener Library and Memorial Church, where graduates in caps and gowns celebrate with family and friends.",
+    name: "毕业典礼", py: "bìyè diǎnlǐ", seal: "毕", where: "三百周年剧场", when: "每年五月底",
     ll: [42.37395, -71.11625],
     d: "毕业典礼在怀德纳图书馆和纪念教堂之间的大草坪上举行。毕业生穿着学位服，和家人朋友一起庆祝。" },
-  { name: "原始尖叫", py: "yuánshǐ jiānjiào", seal: "叫", where: "老哈佛园", when: "每学期期末考试前夜",
+  { en: "Primal Scream", whereEn: "Old Harvard Yard", whenEn: "The night before finals each semester",
+    dEn: "At midnight before final exams, students run laps around Harvard Yard, screaming at the top of their lungs to blow off stress.",
+    name: "原始尖叫", py: "yuánshǐ jiānjiào", seal: "叫", where: "老哈佛园", when: "每学期期末考试前夜",
     ll: [42.37500, -71.11700],
     d: "期末考试前一天的午夜，学生们在哈佛园里绕圈奔跑、大声尖叫，用这种方式释放压力。" },
-  { name: "分宿日", py: "fēn sù rì", seal: "宿", where: "新生宿舍", when: "每年三月",
+  { en: "Housing Day", whereEn: "First-year dorms", whenEn: "Every March",
+    dEn: "Early one March morning, upperclassmen storm the first-year dorms with drums and noisemakers to announce which House each student will live in next year.",
+    name: "分宿日", py: "fēn sù rì", seal: "宿", where: "新生宿舍", when: "每年三月",
     ll: [42.37470, -71.11630],
     d: "每年三月，高年级学生一大早冲进新生宿舍，敲锣打鼓地告诉新生：你们明年要住进哪一座宿舍楼！" },
-  { name: "新生共餐", py: "xīnshēng gòng cān", seal: "食", where: "安嫩伯格食堂", when: "大一全年",
+  { en: "First-Year Dining", whereEn: "Annenberg Hall", whenEn: "All of first year",
+    dEn: "All first-years eat together in Annenberg. Its soaring wooden ceiling and stained-glass windows make it feel like a school of magic.",
+    name: "新生共餐", py: "xīnshēng gòng cān", seal: "食", where: "安嫩伯格食堂", when: "大一全年",
     ll: [42.37605, -71.11500],
     d: "大一新生都在安嫩伯格食堂吃饭。高高的木头天花板和彩色玻璃窗，让人觉得好像走进了魔法学校。" },
-  { name: "燕京石狮", py: "Yānjīng shíshī", seal: "狮", where: "哈佛燕京图书馆", when: "全年",
+  { en: "The Yenching Lions", whereEn: "Harvard-Yenching Library", whenEn: "Year-round",
+    dEn: "A pair of Chinese stone lions guards the door. Harvard-Yenching is one of the largest East Asian libraries outside Asia, a must-see for Chinese students.",
+    name: "燕京石狮", py: "Yānjīng shíshī", seal: "狮", where: "哈佛燕京图书馆", when: "全年",
     ll: [42.37807, -71.11427],
     d: "图书馆门口有一对中国石狮守护着。哈佛燕京图书馆是亚洲以外最大的东亚图书馆之一，中文学生一定要来看看。" },
-  { name: "周日钟声", py: "zhōurì zhōngshēng", seal: "钟", where: "洛厄尔宿舍钟楼", when: "每周日下午",
+  { en: "Sunday Bells", whereEn: "Lowell House bell tower", whenEn: "Sunday afternoons",
+    dEn: "Lowell House's tower holds bells from Russia. Every Sunday students take turns climbing up to ring them, and the sound carries across campus.",
+    name: "周日钟声", py: "zhōurì zhōngshēng", seal: "钟", where: "洛厄尔宿舍钟楼", when: "每周日下午",
     ll: [42.37080, -71.11820],
     d: "洛厄尔宿舍的钟楼里挂着从俄罗斯来的大钟。每到星期天，学生们轮流爬上钟楼敲钟，钟声传遍整个校园。" },
-  { name: "赛艇大赛", py: "sàitǐng dàsài", seal: "舟", where: "查尔斯河，维尔德船屋", when: "每年十月",
+  { en: "Head of the Charles", whereEn: "Charles River, Weld Boathouse", whenEn: "Every October",
+    dEn: "Each October, rowing crews from around the world race in the Head of the Charles Regatta while crowds cheer from the banks and bridges.",
+    name: "赛艇大赛", py: "sàitǐng dàsài", seal: "舟", where: "查尔斯河，维尔德船屋", when: "每年十月",
     ll: [42.36975, -71.12200],
     d: "每年十月，来自世界各地的赛艇队来参加查尔斯河赛艇大赛。河岸和桥上挤满了来加油的观众。" },
-  { name: "哈佛耶鲁之战", py: "Hāfó Yēlǔ zhī zhàn", seal: "赛", where: "哈佛体育场", when: "每年十一月",
+  { en: "The Game", whereEn: "Harvard Stadium", whenEn: "Every November",
+    dEn: "Harvard and Yale have played football since 1875, and the rivalry is simply called \"The Game.\" The schools take turns hosting, so it's played here every other year.",
+    name: "哈佛耶鲁之战", py: "Hāfó Yēlǔ zhī zhàn", seal: "赛", where: "哈佛体育场", when: "每年十一月",
     ll: [42.36670, -71.12560],
     d: "哈佛和耶鲁的橄榄球比赛从1875年就开始了，被大家简单地叫做“那场比赛”。两个学校轮流主办，每两年在这里举行一次。" },
 ];
@@ -183,9 +208,9 @@ const HOME = { center: [42.3730, -71.1185], zoom: 16 }; // 初始视图（随后
 const got = new Set();
 
 const map = L.map("map", { zoomControl: false, attributionControl: false }).setView(HOME.center, HOME.zoom);
-L.control.zoom({ zoomInTitle: "放大", zoomOutTitle: "缩小" }).addTo(map);
+L.control.zoom({ zoomInTitle: "放大 Zoom in", zoomOutTitle: "缩小 Zoom out" }).addTo(map);
 L.control.attribution({ prefix: '<a href="https://leafletjs.com">Leaflet</a>' })
-  .addAttribution('&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 贡献者').addTo(map);
+  .addAttribution('&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 贡献者 contributors').addTo(map);
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(map);
 
 // 水墨虚线路线
@@ -195,11 +220,16 @@ const card = (s, i) => `
   <div class="card">
     <div class="name">${s.name}</div>
     <div class="py">${s.py}</div>
-    <div class="meta"><span><b>地点：</b>${s.where}</span><span><b>时间：</b>${s.when}</span></div>
+    <div class="ename">${s.en}</div>
+    <div class="meta">
+      <span><b>地点 Place：</b>${s.where} · ${s.whereEn}</span>
+      <span><b>时间 When：</b>${s.when} · ${s.whenEn}</span>
+    </div>
     <p>${s.d}</p>
+    <p class="en">${s.dEn}</p>
     <div class="nav">
-      <button onclick="go(${i - 1})" ${i === 0 ? "disabled" : ""}>← 上一站</button>
-      <button onclick="go(${i + 1})" ${i === STOPS.length - 1 ? "disabled" : ""}>下一站 →</button>
+      <button onclick="go(${i - 1})" ${i === 0 ? "disabled" : ""}>← 上一站 Prev</button>
+      <button onclick="go(${i + 1})" ${i === STOPS.length - 1 ? "disabled" : ""}>Next 下一站 →</button>
     </div>
   </div>`;
 
@@ -215,7 +245,7 @@ const markers = STOPS.map((s, i) => {
   const b = document.createElement("button");
   b.className = "stop";
   b.innerHTML = `<span class="no">${i + 1}</span><span class="seal-sm">${s.seal}</span>
-    <span><span class="name">${s.name}</span><span class="where">${s.where}</span></span>`;
+    <span><span class="name">${s.name}</span><span class="ename">${s.en}</span><span class="where">${s.where}</span></span>`;
   b.onclick = () => go(i);
   list.appendChild(b);
   rows.push(b);
@@ -258,6 +288,14 @@ function showAll(animate) {
   animate ? map.flyToBounds(b, { padding: [40, 40], duration: 1 }) : map.fitBounds(b, { padding: [40, 40] });
 }
 showAll(false);
+
+// 如果页面加载时地图尺寸还是0（例如窗口还没展开），等有了真实尺寸再适配一次
+let touched = false;
+["pointerdown", "wheel"].forEach((ev) => document.addEventListener(ev, () => (touched = true), { once: true }));
+new ResizeObserver(() => {
+  map.invalidateSize();
+  if (!touched) showAll(false);
+}).observe(document.getElementById("map"));
 </script>
 </body>
 </html>
