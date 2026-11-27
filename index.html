@@ -138,9 +138,9 @@
   <div class="logo">哈</div>
   <div>
     <h1>哈佛传统地图 <span class="en-title">Harvard Traditions Map</span></h1>
-    <div class="sub">走一走、看一看：哈佛的十个传统 · A walking tour of ten Harvard traditions</div>
+    <div class="sub">走一走、看一看：哈佛的五个地方 · A walking tour of five Harvard places</div>
   </div>
-  <div class="passport">集章 Stamps <b id="count">0 / 10</b></div>
+  <div class="passport">集章 Stamps <b id="count">0 / 5</b></div>
 </header>
 <main>
   <aside id="list"><h2>路线 · 点击一站开始游览<br>Route · click a stop to begin</h2></aside>
@@ -152,56 +152,31 @@
 <script>
 // 按步行路线排序
 const STOPS = [
-  { en: "Rub John Harvard's Foot", whereEn: "John Harvard Statue", whenEn: "Year-round",
-    dEn: "Legend says rubbing the left foot of the John Harvard statue brings good luck, so it has been polished to a golden shine. It's also called the \"Statue of Three Lies.\"",
-    name: "摸脚求好运", py: "mō jiǎo qiú hǎo yùn", seal: "脚", where: "约翰·哈佛雕像", when: "全年",
-    ll: [42.37443, -71.11721],
-    d: "据说摸一摸约翰·哈佛雕像的左脚会带来好运，所以他的左脚被游客摸得金光闪闪。这座雕像也被叫做“三个谎言的雕像”。" },
-  { en: "The Chinese Stele", whereEn: "Harvard Yard, beside Boylston Hall", whenEn: "Since 1936",
-    dEn: "Chinese alumni gave this stone stele to Harvard for its 300th anniversary in 1936. It stands on the back of a bixi, a son of the dragon that looks like a giant turtle.",
-    name: "中国石碑", py: "Zhōngguó shíbēi", seal: "碑", where: "哈佛园，博伊尔斯顿楼旁", when: "1936年至今",
-    ll: [42.37378, -71.11585],
-    d: "1936年哈佛三百周年校庆时，中国校友赠送了这块石碑。石碑立在一只赑屃（bìxì）背上，赑屃是龙的儿子，样子像一只大乌龟。" },
-  { en: "Commencement", whereEn: "Tercentenary Theatre", whenEn: "Late May every year",
-    dEn: "Commencement is held on the big lawn between Widener Library and Memorial Church, where graduates in caps and gowns celebrate with family and friends.",
-    name: "毕业典礼", py: "bìyè diǎnlǐ", seal: "毕", where: "三百周年剧场", when: "每年五月底",
-    ll: [42.37395, -71.11625],
-    d: "毕业典礼在怀德纳图书馆和纪念教堂之间的大草坪上举行。毕业生穿着学位服，和家人朋友一起庆祝。" },
-  { en: "Primal Scream", whereEn: "Old Harvard Yard", whenEn: "The night before finals each semester",
-    dEn: "At midnight before final exams, students run laps around Harvard Yard, screaming at the top of their lungs to blow off stress.",
-    name: "原始尖叫", py: "yuánshǐ jiānjiào", seal: "叫", where: "老哈佛园", when: "每学期期末考试前夜",
-    ll: [42.37500, -71.11700],
-    d: "期末考试前一天的午夜，学生们在哈佛园里绕圈奔跑、大声尖叫，用这种方式释放压力。" },
-  { en: "Housing Day", whereEn: "First-year dorms", whenEn: "Every March",
-    dEn: "Early one March morning, upperclassmen storm the first-year dorms with drums and noisemakers to announce which House each student will live in next year.",
-    name: "分宿日", py: "fēn sù rì", seal: "宿", where: "新生宿舍", when: "每年三月",
-    ll: [42.37470, -71.11630],
-    d: "每年三月，高年级学生一大早冲进新生宿舍，敲锣打鼓地告诉新生：你们明年要住进哪一座宿舍楼！" },
-  { en: "First-Year Dining", whereEn: "Annenberg Hall", whenEn: "All of first year",
-    dEn: "All first-years eat together in Annenberg. Its soaring wooden ceiling and stained-glass windows make it feel like a school of magic.",
-    name: "新生共餐", py: "xīnshēng gòng cān", seal: "食", where: "安嫩伯格食堂", when: "大一全年",
+  { name: "安嫩伯格食堂", py: "Ānnènbógé shítáng", seal: "食", en: "Annenberg Hall",
+    where: "纪念堂内", whereEn: "Inside Memorial Hall", when: "大一全年", whenEn: "All of first year",
     ll: [42.37605, -71.11500],
-    d: "大一新生都在安嫩伯格食堂吃饭。高高的木头天花板和彩色玻璃窗，让人觉得好像走进了魔法学校。" },
-  { en: "The Yenching Lions", whereEn: "Harvard-Yenching Library", whenEn: "Year-round",
-    dEn: "A pair of Chinese stone lions guards the door. Harvard-Yenching is one of the largest East Asian libraries outside Asia, a must-see for Chinese students.",
-    name: "燕京石狮", py: "Yānjīng shíshī", seal: "狮", where: "哈佛燕京图书馆", when: "全年",
-    ll: [42.37807, -71.11427],
-    d: "图书馆门口有一对中国石狮守护着。哈佛燕京图书馆是亚洲以外最大的东亚图书馆之一，中文学生一定要来看看。" },
-  { en: "Sunday Bells", whereEn: "Lowell House bell tower", whenEn: "Sunday afternoons",
-    dEn: "Lowell House's tower holds bells from Russia. Every Sunday students take turns climbing up to ring them, and the sound carries across campus.",
-    name: "周日钟声", py: "zhōurì zhōngshēng", seal: "钟", where: "洛厄尔宿舍钟楼", when: "每周日下午",
-    ll: [42.37080, -71.11820],
-    d: "洛厄尔宿舍的钟楼里挂着从俄罗斯来的大钟。每到星期天，学生们轮流爬上钟楼敲钟，钟声传遍整个校园。" },
-  { en: "Head of the Charles", whereEn: "Charles River, Weld Boathouse", whenEn: "Every October",
-    dEn: "Each October, rowing crews from around the world race in the Head of the Charles Regatta while crowds cheer from the banks and bridges.",
-    name: "赛艇大赛", py: "sàitǐng dàsài", seal: "舟", where: "查尔斯河，维尔德船屋", when: "每年十月",
-    ll: [42.36975, -71.12200],
-    d: "每年十月，来自世界各地的赛艇队来参加查尔斯河赛艇大赛。河岸和桥上挤满了来加油的观众。" },
-  { en: "The Game", whereEn: "Harvard Stadium", whenEn: "Every November",
-    dEn: "Harvard and Yale have played football since 1875, and the rivalry is simply called \"The Game.\" The schools take turns hosting, so it's played here every other year.",
-    name: "哈佛耶鲁之战", py: "Hāfó Yēlǔ zhī zhàn", seal: "赛", where: "哈佛体育场", when: "每年十一月",
-    ll: [42.36670, -71.12560],
-    d: "哈佛和耶鲁的橄榄球比赛从1875年就开始了，被大家简单地叫做“那场比赛”。两个学校轮流主办，每两年在这里举行一次。" },
+    d: "安嫩伯格是大一新生的食堂，所有新生都在这里一起吃饭。高高的木头天花板和彩色玻璃窗，让人觉得好像走进了魔法学校。很多人大学里的第一个朋友就是在这里认识的。",
+    dEn: "Annenberg is the first-year dining hall, where every freshman eats together. Its soaring wooden ceiling and stained-glass windows feel like a school of magic, and it's where many students meet their first college friends." },
+  { name: "哈佛老园", py: "Hāfó lǎo yuán", seal: "老", en: "Old Yard",
+    where: "约翰·哈佛雕像一带", whereEn: "Around the John Harvard Statue", when: "全年 · 期末考试前夜", whenEn: "Year-round · the night before finals",
+    ll: [42.37460, -71.11700],
+    d: "老园是哈佛最古老的地方，大一新生大多住在这里。游客喜欢摸约翰·哈佛雕像的左脚求好运。每学期期末考试前夜，学生们会在这里绕圈奔跑、大声尖叫，这就是有名的“原始尖叫”。",
+    dEn: "The Old Yard is the oldest part of Harvard, and most first-years live here. Visitors rub the John Harvard statue's left foot for luck, and the night before finals each semester students run laps here screaming: the famous Primal Scream." },
+  { name: "哈佛新园", py: "Hāfó xīn yuán", seal: "新", en: "New Yard (Tercentenary Theatre)",
+    where: "怀德纳图书馆与纪念教堂之间", whereEn: "Between Widener Library and Memorial Church", when: "每年五月底毕业典礼", whenEn: "Commencement, late May",
+    ll: [42.37395, -71.11625],
+    d: "新园也叫“三百周年剧场”，北边是纪念教堂，南边是怀德纳图书馆。每年五月底，毕业典礼就在这片草坪上举行，毕业生穿着学位服和家人一起庆祝。旁边还有一块1936年中国校友赠送的石碑。",
+    dEn: "The New Yard, also called Tercentenary Theatre, sits between Memorial Church and Widener Library. Every late May, Commencement is held on this lawn as graduates celebrate with their families. Nearby stands a stele gifted by Chinese alumni in 1936." },
+  { name: "威克斯桥", py: "Wēikèsī qiáo", seal: "桥", en: "Weeks Footbridge",
+    where: "查尔斯河上", whereEn: "Over the Charles River", when: "全年 · 十月赛艇大赛", whenEn: "Year-round · Head of the Charles in October",
+    ll: [42.36985, -71.12255],
+    d: "这座红砖步行桥连接剑桥和奥尔斯顿。每年十月的查尔斯河赛艇大赛，桥上挤满了加油的观众。平时傍晚来这里看日落，河面上常常能看到划船的学生。",
+    dEn: "This brick footbridge connects Cambridge and Allston. During the Head of the Charles Regatta each October it's packed with cheering fans, and on ordinary evenings it's a favorite sunset spot with rowers gliding below." },
+  { name: "科学与工程综合楼", py: "kēxué yǔ gōngchéng zōnghé lóu", seal: "科", en: "Science and Engineering Complex (SEC)",
+    where: "奥尔斯顿校区", whereEn: "Allston campus", when: "2021年启用", whenEn: "Opened in 2021",
+    ll: [42.36379, -71.12498],
+    d: "SEC是哈佛工程与应用科学学院的新大楼，2021年启用，是世界上最环保的实验楼之一。很多学生每天坐校车或走过威克斯桥，到这里来上课。",
+    dEn: "The SEC is the new home of Harvard's engineering school, opened in 2021 and one of the most sustainable lab buildings in the world. Many students take the shuttle or walk across Weeks Bridge to get to class here." },
 ];
 
 const HOME = { center: [42.3730, -71.1185], zoom: 16 }; // 初始视图（随后自动适配所有站点）
