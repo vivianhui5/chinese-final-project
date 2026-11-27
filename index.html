@@ -32,11 +32,6 @@
   header h1 .en-title { font-family: var(--font); font-size: 16px; letter-spacing: 0; color: var(--soft); margin-left: 6px; }
   .en { color: var(--soft); }
   header .sub { font-size: 13px; color: var(--soft); margin-top: 4px; }
-  .passport {
-    margin-left: auto; display: flex; align-items: center; gap: 10px; padding: 6px 12px;
-    border: 1px solid var(--ink); border-radius: 3px; background: var(--bg); font-size: 14px;
-  }
-  .passport b { font-family: var(--brush); font-size: 22px; color: var(--red); font-weight: 400; }
 
   /* ---------- 侧栏 ---------- */
   main { flex: 1; display: flex; min-height: 0; position: relative; }
@@ -55,7 +50,6 @@
     flex: none; width: 34px; height: 34px; display: grid; place-items: center; font-family: var(--brush); font-size: 20px;
     border: 2px solid var(--red); color: var(--red); border-radius: 3px; transform: rotate(-4deg); transition: .3s;
   }
-  .stop.got .seal-sm { background: var(--red); color: var(--panel); box-shadow: inset 0 0 0 2px var(--panel); }
   .stop .name { font-family: var(--brush); font-size: 21px; line-height: 1.15; display: block; }
   .stop .where { font-size: 12px; color: var(--soft); display: block; }
   .stop .ename { font-size: 13px; font-weight: 700; display: block; margin-bottom: 1px; }
@@ -76,7 +70,6 @@
     box-shadow: 2px 3px 0 #2b262222;
   }
   .pin:hover { transform: rotate(0) scale(1.15); }
-  .pin.got { background: var(--red); color: var(--panel); box-shadow: inset 0 0 0 2px var(--red), inset 0 0 0 4px var(--panel), 2px 3px 0 #2b262222; }
   .pin i {
     position: absolute; top: -8px; right: -8px; width: 18px; height: 18px; border-radius: 50%;
     background: var(--ink); color: var(--panel); font: 11px/18px var(--font); font-style: normal; text-align: center;
@@ -87,7 +80,9 @@
     background: var(--panel); color: var(--ink); border-radius: 3px; border: 1px solid var(--ink);
     box-shadow: 3px 4px 0 #2b262233; font-family: var(--font);
   }
-  .leaflet-popup-content { margin: 16px 18px 14px; max-height: 52vh; overflow-y: auto; }
+  .leaflet-popup-content { margin: 16px 18px 14px; }
+  .card { display: flex; flex-direction: column; max-height: var(--card-max, 320px); }
+  .card .body { overflow-y: auto; min-height: 0; padding-right: 6px; overscroll-behavior: contain; }
   .leaflet-popup-tip { background: var(--ink); }
   .leaflet-container a.leaflet-popup-close-button { color: var(--ink); }
   .card .head { display: flex; gap: 10px; align-items: flex-start; }
@@ -98,7 +93,7 @@
   .card p { margin: 0; font-size: 14px; line-height: 1.7; }
   .card p.en { margin-top: 6px; font-size: 13px; line-height: 1.5; font-style: italic; }
   .card .ename { font-weight: 700; font-size: 14px; margin-top: 2px; }
-  .card .nav { display: flex; justify-content: space-between; margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); }
+  .card .nav { flex: none; display: flex; justify-content: space-between; margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); }
   .card .nav button { background: none; border: 1px solid var(--ink); padding: 4px 10px; cursor: pointer; border-radius: 2px; font-size: 13px; }
   .card .nav button:hover { background: var(--ink); color: var(--panel); }
   .card .nav button:disabled { visibility: hidden; }
@@ -110,26 +105,12 @@
   .leaflet-bar a { background: var(--panel); color: var(--ink); border-color: var(--ink) !important; font-family: var(--font); }
   .leaflet-control-attribution { font-size: 10px; background: #fbf7eecc !important; }
 
-  /* 盖章动画 */
-  .stamp-fx {
-    position: fixed; left: 50%; top: 50%; z-index: 2000; pointer-events: none; width: 120px; height: 120px; margin: -60px;
-    display: grid; place-items: center; background: var(--red); color: var(--panel); font-family: var(--brush); font-size: 72px;
-    border-radius: 6px; box-shadow: inset 0 0 0 5px var(--red), inset 0 0 0 9px var(--panel);
-    animation: stamp 1.1s ease-out forwards;
-  }
-  @keyframes stamp {
-    0% { transform: scale(2.4) rotate(-14deg); opacity: 0; }
-    25% { transform: scale(1) rotate(-6deg); opacity: .95; }
-    70% { transform: scale(1) rotate(-6deg); opacity: .95; }
-    100% { transform: scale(.9) rotate(-6deg); opacity: 0; }
-  }
 
   @media (max-width: 720px) {
     main { flex-direction: column-reverse; }
     aside { width: 100%; max-height: 36vh; border-right: none; border-top: 1px solid var(--ink); }
     header { padding: 10px 14px; }
     header h1 { font-size: 26px; }
-    .passport { margin-left: 0; }
   }
 </style>
 </head>
@@ -140,7 +121,6 @@
     <h1>哈佛传统地图 <span class="en-title">Harvard Traditions Map</span></h1>
     <div class="sub">走一走、看一看：哈佛的五个地方 · A walking tour of five Harvard places</div>
   </div>
-  <div class="passport">集章 Stamps <b id="count">0 / 5</b></div>
 </header>
 <main>
   <aside id="list"><h2>路线 · 点击一站开始游览<br>Route · click a stop to begin</h2></aside>
@@ -154,7 +134,7 @@
 const STOPS = [
   { name: "安嫩伯格食堂", py: "Ānnènbógé shítáng", seal: "食", en: "Annenberg Hall",
     where: "纪念堂内", whereEn: "Inside Memorial Hall", when: "大一全年", whenEn: "All of first year",
-    ll: [42.37605, -71.11500],
+    ll: [42.37595, -71.11530],
     d: "安嫩伯格是大一新生的食堂，所有新生都在这里一起吃饭。高高的木头天花板和彩色玻璃窗，让人觉得好像走进了魔法学校。很多人大学里的第一个朋友就是在这里认识的。",
     dEn: "Annenberg is the first-year dining hall, where every freshman eats together. Its soaring wooden ceiling and stained-glass windows feel like a school of magic, and it's where many students meet their first college friends." },
   { name: "哈佛老园", py: "Hāfó lǎo yuán", seal: "老", en: "Old Yard",
@@ -164,23 +144,22 @@ const STOPS = [
     dEn: "The Old Yard is the oldest part of Harvard, and most first-years live here. Visitors rub the John Harvard statue's left foot for luck, and the night before finals each semester students run laps here screaming: the famous Primal Scream." },
   { name: "哈佛新园", py: "Hāfó xīn yuán", seal: "新", en: "New Yard (Tercentenary Theatre)",
     where: "怀德纳图书馆与纪念教堂之间", whereEn: "Between Widener Library and Memorial Church", when: "每年五月底毕业典礼", whenEn: "Commencement, late May",
-    ll: [42.37395, -71.11625],
+    ll: [42.37421, -71.11639],
     d: "新园也叫“三百周年剧场”，北边是纪念教堂，南边是怀德纳图书馆。每年五月底，毕业典礼就在这片草坪上举行，毕业生穿着学位服和家人一起庆祝。旁边还有一块1936年中国校友赠送的石碑。",
     dEn: "The New Yard, also called Tercentenary Theatre, sits between Memorial Church and Widener Library. Every late May, Commencement is held on this lawn as graduates celebrate with their families. Nearby stands a stele gifted by Chinese alumni in 1936." },
   { name: "威克斯桥", py: "Wēikèsī qiáo", seal: "桥", en: "Weeks Footbridge",
     where: "查尔斯河上", whereEn: "Over the Charles River", when: "全年 · 十月赛艇大赛", whenEn: "Year-round · Head of the Charles in October",
-    ll: [42.36985, -71.12255],
+    ll: [42.36848, -71.11814],
     d: "这座红砖步行桥连接剑桥和奥尔斯顿。每年十月的查尔斯河赛艇大赛，桥上挤满了加油的观众。平时傍晚来这里看日落，河面上常常能看到划船的学生。",
     dEn: "This brick footbridge connects Cambridge and Allston. During the Head of the Charles Regatta each October it's packed with cheering fans, and on ordinary evenings it's a favorite sunset spot with rowers gliding below." },
   { name: "科学与工程综合楼", py: "kēxué yǔ gōngchéng zōnghé lóu", seal: "科", en: "Science and Engineering Complex (SEC)",
     where: "奥尔斯顿校区", whereEn: "Allston campus", when: "2021年启用", whenEn: "Opened in 2021",
-    ll: [42.36379, -71.12498],
+    ll: [42.36312, -71.12630],
     d: "SEC是哈佛工程与应用科学学院的新大楼，2021年启用，是世界上最环保的实验楼之一。很多学生每天坐校车或走过威克斯桥，到这里来上课。",
     dEn: "The SEC is the new home of Harvard's engineering school, opened in 2021 and one of the most sustainable lab buildings in the world. Many students take the shuttle or walk across Weeks Bridge to get to class here." },
 ];
 
 const HOME = { center: [42.3730, -71.1185], zoom: 16 }; // 初始视图（随后自动适配所有站点）
-const got = new Set();
 
 const map = L.map("map", { zoomControl: false, attributionControl: false }).setView(HOME.center, HOME.zoom);
 L.control.zoom({ zoomInTitle: "放大 Zoom in", zoomOutTitle: "缩小 Zoom out" }).addTo(map);
@@ -193,6 +172,7 @@ L.polyline(STOPS.map((s) => s.ll), { color: "#2b2622", weight: 3, opacity: .55, 
 
 const card = (s, i) => `
   <div class="card">
+    <div class="body">
     <div class="name">${s.name}</div>
     <div class="py">${s.py}</div>
     <div class="ename">${s.en}</div>
@@ -202,6 +182,7 @@ const card = (s, i) => `
     </div>
     <p>${s.d}</p>
     <p class="en">${s.dEn}</p>
+    </div>
     <div class="nav">
       <button onclick="go(${i - 1})" ${i === 0 ? "disabled" : ""}>← 上一站 Prev</button>
       <button onclick="go(${i + 1})" ${i === STOPS.length - 1 ? "disabled" : ""}>Next 下一站 →</button>
@@ -210,12 +191,15 @@ const card = (s, i) => `
 
 const list = document.getElementById("list");
 const rows = [];
+const popups = [];
 const markers = STOPS.map((s, i) => {
   const m = L.marker(s.ll, {
     icon: L.divIcon({ className: "", iconSize: [40, 40], iconAnchor: [20, 20], popupAnchor: [0, -22],
       html: `<div class="pin" id="pin${i}">${s.seal}<i>${i + 1}</i></div>` }),
-  }).addTo(map).bindPopup(card(s, i), { maxWidth: 270, minWidth: 230, autoPanPadding: [40, 40] });
+  }).addTo(map);
   m.on("click", () => go(i));
+  popups.push(L.popup({ maxWidth: 270, minWidth: 230, autoPan: false, offset: [0, -2] })
+    .setLatLng(s.ll).setContent(card(s, i)));
 
   const b = document.createElement("button");
   b.className = "stop";
@@ -232,21 +216,14 @@ function go(i) {
   map.closePopup();
   rows.forEach((r, j) => r.classList.toggle("on", j === i));
   rows[i].scrollIntoView({ block: "nearest", behavior: "smooth" });
-  map.flyTo(STOPS[i].ll, 18, { duration: 1.1 });
-  map.once("moveend", () => { markers[i].openPopup(); collect(i); });
-}
-
-function collect(i) {
-  if (got.has(i)) return;
-  got.add(i);
-  rows[i].classList.add("got");
-  document.getElementById("pin" + i)?.classList.add("got");
-  document.getElementById("count").textContent = `${got.size} / ${STOPS.length}`;
-  const fx = document.createElement("div");
-  fx.className = "stamp-fx";
-  fx.textContent = got.size === STOPS.length ? "全" : STOPS[i].seal;
-  document.body.appendChild(fx);
-  setTimeout(() => fx.remove(), 1200);
+  // 一次飞到最终位置：图章放在偏下方，给上面的卡片留出空间，打开卡片后地图不再移动
+  const Z = 18, H = map.getSize().y;
+  const cardMax = Math.max(150, Math.min(380, H - 130));
+  document.getElementById("map").style.setProperty("--card-max", cardMax + "px");
+  const markerY = Math.min(H - 30, cardMax + 105);        // 图章在地图里的纵向位置
+  const pt = map.project(STOPS[i].ll, Z).subtract([0, markerY - H / 2]);
+  map.flyTo(map.unproject(pt, Z), Z, { duration: 1.1 });
+  map.once("moveend", () => { map.openPopup(popups[i]); });
 }
 
 // 点击地图空白处 → 放大到该位置
