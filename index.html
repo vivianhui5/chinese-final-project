@@ -316,7 +316,7 @@ function render(prev) {
   const s = STEPS[cur], ps = STEPS[prev] || {};
   $("nav").classList.toggle("hide", s.type === "landing");
   $("back").disabled = cur === 0;
-  $("next").disabled = s.type === "overview";
+  $("next").innerHTML = s.type === "overview" ? "Exit ✕" : "Next ▶";
   document.querySelectorAll(".dots i").forEach((d) => {
     const k = +d.dataset.k; d.classList.toggle("now", k === cur); d.classList.toggle("done", k < cur);
   });
@@ -370,6 +370,7 @@ function go(k) {
   } else { cur = k; render(prev); }
 }
 function next() {
+  if (STEPS[cur].type === "overview") { backTo = null; return go(0); }
   if (STEPS[cur].type === "landing") {
     if (busy) return;
     busy = true; $("cam").classList.add("go");
