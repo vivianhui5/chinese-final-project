@@ -3,251 +3,551 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>哈佛传统地图 Harvard Traditions Map</title>
+<title>哈佛时光胶囊 Harvard Time Capsule</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
-<link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Press+Start+2P&family=ZCOOL+QingKe+HuangYou&family=Noto+Sans+SC:wght@400;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
 <style>
   :root {
-    --bg: #f3ecdc; --panel: #fbf7ee; --ink: #2b2622; --soft: #6e6257; --line: #d8ccb4;
-    --red: #b8322a; --green: #6b7d6a;
-    --font: 'Noto Serif SC', 'Songti SC', serif; --brush: 'Ma Shan Zheng', 'Kaiti SC', serif;
+    --cream: #f6ecd6; --paper: #fbf4e4; --brown: #3b2a20; --soft: #7a6352;
+    --orange: #d9622b; --mustard: #e9a93b; --teal: #2f7f7a; --pink: #e98a8a; --sky: #8ec5d6;
+    --display: 'Shrikhand', serif; --pixel: 'Press Start 2P', monospace;
+    --zh: 'ZCOOL QingKe HuangYou', 'Noto Sans SC', sans-serif;
+    --body: 'Space Mono', 'Noto Sans SC', monospace;
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; }
-  body { display: flex; flex-direction: column; font-family: var(--font); background: var(--bg); color: var(--ink); }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body { font-family: var(--body); color: var(--brown); background: var(--cream); }
   button { font: inherit; color: inherit; }
 
-  /* ---------- 标题 ---------- */
-  header {
-    display: flex; align-items: center; gap: 14px; padding: 12px 20px; flex-wrap: wrap;
-    background: var(--panel); border-bottom: 3px double var(--ink); z-index: 1000;
+  /* ---------- 背景：旋转的复古光芒 + 胶片颗粒 ---------- */
+  .rays {
+    position: fixed; inset: -50vmax; z-index: 0; opacity: .35;
+    background: repeating-conic-gradient(from 0deg, var(--mustard) 0 7.5deg, var(--cream) 7.5deg 15deg);
+    animation: spin 120s linear infinite;
   }
-  .logo {
-    width: 48px; height: 48px; flex: none; display: grid; place-items: center; background: var(--red); color: var(--panel);
-    font-family: var(--brush); font-size: 30px; border-radius: 4px; transform: rotate(-5deg);
-    box-shadow: inset 0 0 0 3px var(--red), inset 0 0 0 5px var(--panel);
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .grain {
+    position: fixed; inset: 0; z-index: 50; pointer-events: none; opacity: .22; mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence baseFrequency='0.9' numOctaves='2'/><feColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.2 0 0 0 0 0.1 0 0 0 0.6 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");
+    animation: grain .5s steps(4) infinite;
   }
-  header h1 { margin: 0; font-family: var(--brush); font-weight: 400; font-size: 34px; letter-spacing: 4px; line-height: 1; }
-  header h1 .en-title { font-family: var(--font); font-size: 16px; letter-spacing: 0; color: var(--soft); margin-left: 6px; }
-  .en { color: var(--soft); }
-  header .sub { font-size: 13px; color: var(--soft); margin-top: 4px; }
+  @keyframes grain { 25% { transform: translate(-6px, 4px); } 50% { transform: translate(5px, -3px); } 75% { transform: translate(-3px, -6px); } }
+  .vignette { position: fixed; inset: 0; z-index: 49; pointer-events: none; box-shadow: inset 0 0 160px #3b2a2055; }
 
-  /* ---------- 侧栏 ---------- */
-  main { flex: 1; display: flex; min-height: 0; position: relative; }
-  aside {
-    width: 300px; overflow-y: auto; background: var(--panel); padding: 14px 12px;
-    border-right: 1px solid var(--ink); display: flex; flex-direction: column; gap: 4px;
-  }
-  aside h2 { margin: 2px 6px 8px; font-size: 14px; color: var(--soft); font-weight: 400; }
-  .stop {
-    display: flex; gap: 12px; align-items: center; padding: 10px 8px; cursor: pointer; width: 100%;
-    background: none; border: none; border-bottom: 1px dashed var(--line); text-align: left;
-  }
-  .stop:hover, .stop.on { background: #b8322a12; }
-  .stop .no { font-size: 12px; color: var(--soft); width: 16px; text-align: right; }
-  .seal-sm {
-    flex: none; width: 34px; height: 34px; display: grid; place-items: center; font-family: var(--brush); font-size: 20px;
-    border: 2px solid var(--red); color: var(--red); border-radius: 3px; transform: rotate(-4deg); transition: .3s;
-  }
-  .stop .name { font-family: var(--brush); font-size: 21px; line-height: 1.15; display: block; }
-  .stop .where { font-size: 12px; color: var(--soft); display: block; }
-  .stop .ename { font-size: 13px; font-weight: 700; display: block; margin-bottom: 1px; }
+  .screen { position: fixed; inset: 0 0 76px; z-index: 5; display: none; }
+  .screen.on { display: flex; }
 
-  /* ---------- 地图 ---------- */
-  #map { flex: 1; background: var(--bg); }
-  .leaflet-tile-pane { filter: grayscale(1) sepia(0.45) contrast(0.95) brightness(1.05); }
-  #map::after { /* 宣纸纹理 */
-    content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 450; mix-blend-mode: multiply; opacity: .35;
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence baseFrequency='0.8' numOctaves='3'/><feColorMatrix values='0 0 0 0 0.6 0 0 0 0 0.5 0 0 0 0 0.35 0 0 0 0.5 0'/></filter><rect width='200' height='200' filter='url(%23n)'/></svg>");
-  }
-  .route { stroke-dasharray: 2 9; }
+  /* ---------- 首页 ---------- */
+  #landing { flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 10px; padding: 20px; inset: 0; }
+  .badge { font-family: var(--pixel); font-size: 10px; letter-spacing: 2px; background: var(--brown); color: var(--cream); padding: 8px 12px; border-radius: 3px; }
+  #landing h1 { margin: 8px 0 0; line-height: 1; }
+  #landing h1 .zh { display: block; font-family: var(--zh); font-weight: 400; font-size: clamp(48px, 10vw, 104px); color: var(--orange); text-shadow: 4px 4px 0 var(--brown); letter-spacing: 6px; }
+  #landing h1 .en { display: block; font-family: var(--display); font-weight: 400; font-size: clamp(26px, 5vw, 48px); color: var(--teal); text-shadow: 3px 3px 0 var(--mustard); margin-top: 6px; }
+  #landing p { margin: 4px 0 8px; font-size: 15px; }
 
+  .cam { position: relative; width: 280px; margin: 10px 0 4px; animation: bob 3s ease-in-out infinite; }
+  .cam svg { width: 100%; display: block; overflow: visible; }
+  @keyframes bob { 50% { transform: translateY(-10px) rotate(-3deg); } }
+  .cam .reel { transform-box: fill-box; transform-origin: center; animation: spin 2.4s linear infinite; }
+  .cam .rec { animation: blink 1s steps(2) infinite; }
+  .cam.go { animation: zoomin .8s cubic-bezier(.6, 0, .4, 1) forwards; }
+  .cam.go .reel { animation-duration: .4s; }
+  @keyframes zoomin { 30% { transform: scale(.92) rotate(2deg); } 100% { transform: scale(6) translateX(-12%); opacity: 0; } }
+  .lensflash { position: fixed; inset: 0; z-index: 45; background: #fffbe9; opacity: 0; pointer-events: none; }
+  .lensflash.go { animation: lf .9s ease-out; }
+  @keyframes lf { 0%, 55% { opacity: 0; } 70% { opacity: 1; } 100% { opacity: 0; } }
+
+  .big-btn {
+    font-family: var(--pixel); font-size: 14px; padding: 16px 26px; cursor: pointer; border: 4px solid var(--brown);
+    background: var(--mustard); border-radius: 6px; box-shadow: 0 6px 0 var(--brown); transition: transform .1s, box-shadow .1s;
+  }
+  .big-btn:hover { background: #f2bb55; }
+  .big-btn:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--brown); }
+  .blink { animation: blink 1.2s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: .25; } }
+  .hint { font-size: 12px; color: var(--soft); }
+
+  /* ---------- 地点页 ---------- */
+  #stage { gap: 28px; padding: 26px 34px 10px; align-items: center; justify-content: center; }
+  .frame {
+    position: relative; flex: 0 1 auto; width: min(58vw, calc((100vh - 170px) * 4 / 3)); aspect-ratio: 4 / 3;
+    background: var(--paper); padding: 14px 14px 56px; border: 4px solid var(--brown); border-radius: 6px;
+    box-shadow: 10px 10px 0 var(--brown); transform: rotate(-1.2deg); animation: drop .6s cubic-bezier(.3, 1.4, .5, 1) both;
+  }
+  @keyframes drop { from { transform: translateY(-40px) rotate(-6deg); opacity: 0; } }
+  .frame .window { position: relative; width: 100%; height: 100%; overflow: hidden; border: 3px solid var(--brown); background: var(--brown); }
+  #pix { width: 100%; height: 100%; display: block; }
+  .frame .scan { position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, #0000 0 3px, #0000001a 3px 4px); }
+  .frame .flash { position: absolute; inset: 0; background: var(--cream); opacity: 0; pointer-events: none; }
+  .frame .flash.go { animation: flash .45s ease-out; }
+  @keyframes flash { 0% { opacity: .8; } 100% { opacity: 0; } }
+  .frame .caption { position: absolute; left: 18px; right: 18px; bottom: 12px; display: flex; justify-content: space-between; align-items: center; font-family: var(--pixel); font-size: 10px; }
+  .meter { display: flex; gap: 4px; }
+  .meter i { width: 14px; height: 14px; border: 2px solid var(--brown); background: var(--paper); transition: background .3s; }
+  .meter i.on { background: var(--orange); }
+
+  .vf { position: absolute; inset: 10px; pointer-events: none; z-index: 3; font-family: var(--pixel); font-size: 11px; color: #fff; text-shadow: 2px 2px 0 #0008; transition: opacity .4s; }
+  .vf.off { opacity: 0; }
+  .vf .c { position: absolute; width: 26px; height: 26px; border: 3px solid #fffd; }
+  .vf .tl { top: 0; left: 0; border-right: 0; border-bottom: 0; } .vf .tr { top: 0; right: 0; border-left: 0; border-bottom: 0; }
+  .vf .bl { bottom: 0; left: 0; border-right: 0; border-top: 0; } .vf .br { bottom: 0; right: 0; border-left: 0; border-top: 0; }
+  .vf .t { position: absolute; padding: 6px 8px; }
+  .vf .rec { top: 8px; left: 30px; } .vf .rec b { color: #ff4a3d; animation: blink 1s steps(2) infinite; }
+  .vf .bat { top: 8px; right: 30px; }
+  .vf .tc { bottom: 8px; left: 30px; }
+  .vf .yr { bottom: 8px; right: 30px; }
+  #mapbox { position: absolute; inset: 0; clip-path: circle(0% at 50% 50%); transition: clip-path .9s cubic-bezier(.6, 0, .3, 1); }
+  #mapbox.on { clip-path: circle(75% at 50% 50%); }
+  #map { width: 100%; height: 100%; background: var(--cream); }
+  #map .leaflet-tile-pane { filter: sepia(.55) saturate(1.25) hue-rotate(-8deg) contrast(.95) brightness(1.03); }
   .pin {
-    width: 40px; height: 40px; display: grid; place-items: center; position: relative;
-    background: var(--panel); color: var(--red); border: 2px solid var(--red); border-radius: 3px;
-    font-family: var(--brush); font-size: 23px; transform: rotate(-4deg); transition: transform .2s, background .3s;
-    box-shadow: 2px 3px 0 #2b262222;
+    width: 34px; height: 34px; display: grid; place-items: center; font-family: var(--pixel); font-size: 11px;
+    background: var(--paper); border: 3px solid var(--brown); border-radius: 50% 50% 50% 0; transform: rotate(-45deg);
+    box-shadow: 3px 3px 0 var(--brown);
   }
-  .pin:hover { transform: rotate(0) scale(1.15); }
-  .pin i {
-    position: absolute; top: -8px; right: -8px; width: 18px; height: 18px; border-radius: 50%;
-    background: var(--ink); color: var(--panel); font: 11px/18px var(--font); font-style: normal; text-align: center;
+  .pin span { transform: rotate(45deg); }
+  .pin.now { background: var(--orange); color: var(--cream); animation: hop 1s ease-in-out infinite; }
+  @keyframes hop { 50% { transform: rotate(-45deg) translate(4px, -4px); } }
+  .leaflet-bar a { background: var(--paper); color: var(--brown); border-color: var(--brown) !important; }
+  .leaflet-control-attribution { font-size: 9px; background: #fbf4e4cc !important; }
+
+  .info { flex: 0 1 400px; min-width: 260px; max-height: 100%; overflow-y: auto; padding: 4px 6px; }
+  .tag { display: inline-flex; gap: 10px; align-items: center; font-family: var(--pixel); font-size: 10px; background: var(--teal); color: var(--cream); padding: 8px 10px; border-radius: 3px; }
+  .year { line-height: 1; margin: 14px 0 2px; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .year .yz { font-family: var(--zh); font-size: 56px; color: var(--mustard); text-shadow: 3px 3px 0 var(--brown); }
+  .year .ye { font-family: var(--display); font-size: 26px; color: var(--teal); text-shadow: 2px 2px 0 var(--mustard); }
+  .year small { width: 100%; }
+  .year small { font-family: var(--pixel); font-size: 9px; color: var(--soft); text-shadow: none; display: block; margin-bottom: 6px; }
+  .title { margin: 14px 0 12px; min-height: 96px; }
+  .title .q { font-family: var(--display); font-size: 48px; color: var(--orange); letter-spacing: 6px; text-shadow: 3px 3px 0 var(--brown); }
+  .title .guess { font-size: 14px; color: var(--soft); }
+  .title .zh { font-family: var(--zh); font-size: 46px; color: var(--orange); text-shadow: 3px 3px 0 var(--brown); line-height: 1.05; }
+  .title .py { font-size: 14px; color: var(--soft); font-style: italic; }
+  .title .en { font-family: var(--display); font-size: 24px; color: var(--teal); margin-top: 2px; }
+  .reveal { animation: pop .55s cubic-bezier(.3, 1.6, .5, 1) both; }
+  @keyframes pop { from { transform: scale(.4) rotate(-8deg); opacity: 0; } }
+  .clues { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .clues li {
+    background: var(--paper); border: 3px solid var(--brown); border-radius: 6px; padding: 10px 12px 10px 44px; position: relative;
+    box-shadow: 4px 4px 0 var(--brown); animation: slide .45s ease-out both;
   }
+  .clues li::before { content: attr(data-n); position: absolute; left: 10px; top: 10px; width: 24px; height: 24px; display: grid; place-items: center; background: var(--mustard); border: 2px solid var(--brown); font-family: var(--pixel); font-size: 9px; }
+  .clues li .c-zh { font-family: 'Noto Sans SC', sans-serif; font-weight: 700; font-size: 15px; }
+  .clues li .c-en { font-size: 12px; color: var(--soft); }
+  @keyframes slide { from { transform: translateX(30px); opacity: 0; } }
+  .addr { font-size: 13px; line-height: 1.6; background: var(--paper); border: 3px dashed var(--brown); padding: 10px 12px; border-radius: 6px; }
 
-  /* ---------- 卡片 ---------- */
-  .leaflet-popup-content-wrapper {
-    background: var(--panel); color: var(--ink); border-radius: 3px; border: 1px solid var(--ink);
-    box-shadow: 3px 4px 0 #2b262233; font-family: var(--font);
+  /* ---------- 时光穿梭过场 ---------- */
+  #warp { position: fixed; inset: 0; z-index: 40; pointer-events: none; display: none; }
+  #warp.on { display: block; pointer-events: auto; }
+  #warp .stripe { position: absolute; left: 0; right: 0; height: 25%; transform: translateX(-101%); }
+  #warp .stripe:nth-child(1) { top: 0; background: var(--orange); }
+  #warp .stripe:nth-child(2) { top: 25%; background: var(--mustard); }
+  #warp .stripe:nth-child(3) { top: 50%; background: var(--teal); }
+  #warp .stripe:nth-child(4) { top: 75%; background: var(--brown); }
+  #warp.on .stripe { animation: sweep 1.7s cubic-bezier(.7, 0, .3, 1) both; }
+  #warp.on .stripe:nth-child(2) { animation-delay: .05s; }
+  #warp.on .stripe:nth-child(3) { animation-delay: .1s; }
+  #warp.on .stripe:nth-child(4) { animation-delay: .15s; }
+  @keyframes sweep { 0% { transform: translateX(-101%); } 30%, 70% { transform: translateX(0); } 100% { transform: translateX(101%); } }
+  #warp .txt { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: 10px; color: var(--cream); opacity: 0; }
+  #warp.on .txt { animation: txt 1.7s ease both; }
+  @keyframes txt { 0%, 25% { opacity: 0; transform: scale(.8); } 35%, 68% { opacity: 1; transform: none; } 78%, 100% { opacity: 0; } }
+  #warp .w1 { font-family: var(--pixel); font-size: 14px; }
+  #warp .w2 { font-family: var(--zh); font-size: clamp(80px, 16vw, 170px); text-shadow: 6px 6px 0 var(--brown); line-height: 1; }
+  #warp .w3 { font-family: var(--display); font-size: clamp(28px, 5vw, 52px); text-shadow: 3px 3px 0 var(--brown); }
+
+  /* ---------- 结尾 ---------- */
+  #end { flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 12px; padding: 20px; }
+  #end h2 { margin: 0; font-family: var(--zh); font-weight: 400; font-size: clamp(44px, 9vw, 86px); color: var(--orange); text-shadow: 4px 4px 0 var(--brown); }
+  #end .en { font-family: var(--display); font-size: 30px; color: var(--teal); }
+  .recap { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; margin: 10px 0; }
+  .recap button {
+    cursor: pointer; background: var(--paper); border: 3px solid var(--brown); border-radius: 6px; box-shadow: 4px 4px 0 var(--brown);
+    padding: 8px; width: 150px; transition: transform .2s; animation: drop .6s both;
   }
-  .leaflet-popup-content { margin: 16px 18px 14px; }
-  .card { display: flex; flex-direction: column; max-height: var(--card-max, 320px); }
-  .card .body { overflow-y: auto; min-height: 0; padding-right: 6px; overscroll-behavior: contain; }
-  .leaflet-popup-tip { background: var(--ink); }
-  .leaflet-container a.leaflet-popup-close-button { color: var(--ink); }
-  .card .head { display: flex; gap: 10px; align-items: flex-start; }
-  .card .name { font-family: var(--brush); font-size: 30px; color: var(--red); line-height: 1.05; }
-  .card .py { font-size: 13px; color: var(--soft); font-style: italic; }
-  .card .meta { margin: 8px 0; font-size: 12px; color: var(--soft); display: grid; gap: 2px; }
-  .card .meta b { color: var(--ink); font-weight: 700; }
-  .card p { margin: 0; font-size: 14px; line-height: 1.7; }
-  .card p.en { margin-top: 6px; font-size: 13px; line-height: 1.5; font-style: italic; }
-  .card .ename { font-weight: 700; font-size: 14px; margin-top: 2px; }
-  .card .nav { flex: none; display: flex; justify-content: space-between; margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); }
-  .card .nav button { background: none; border: 1px solid var(--ink); padding: 4px 10px; cursor: pointer; border-radius: 2px; font-size: 13px; }
-  .card .nav button:hover { background: var(--ink); color: var(--panel); }
-  .card .nav button:disabled { visibility: hidden; }
+  .recap button:hover { transform: rotate(-3deg) scale(1.05); }
+  .recap img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; border: 2px solid var(--brown); }
+  .recap b { display: block; font-family: var(--zh); font-weight: 400; font-size: 20px; margin-top: 6px; }
+  .recap small { font-size: 10px; color: var(--soft); }
+  .credits { font-size: 10px; color: var(--soft); max-width: 640px; line-height: 1.6; }
+  .credits a { color: inherit; }
 
-  .reset {
-    position: absolute; right: 14px; bottom: 26px; z-index: 900; cursor: pointer; padding: 9px 14px;
-    border: 1px solid var(--ink); border-radius: 3px; background: var(--panel); box-shadow: 2px 3px 0 #2b262222;
+  /* ---------- 底部导航 ---------- */
+  nav {
+    position: fixed; left: 0; right: 0; bottom: 0; height: 76px; z-index: 30; display: flex; align-items: center; gap: 14px; padding: 0 18px;
+    background: var(--brown); color: var(--cream); transition: transform .4s;
   }
-  .leaflet-bar a { background: var(--panel); color: var(--ink); border-color: var(--ink) !important; font-family: var(--font); }
-  .leaflet-control-attribution { font-size: 10px; background: #fbf7eecc !important; }
+  nav.hide { transform: translateY(100%); }
+  nav button {
+    font-family: var(--pixel); font-size: 10px; cursor: pointer; padding: 11px 14px; border-radius: 4px;
+    border: 3px solid var(--cream); background: transparent; color: var(--cream); white-space: nowrap;
+  }
+  nav button:hover:not(:disabled) { background: var(--cream); color: var(--brown); }
+  nav button:disabled { opacity: .3; cursor: default; }
+  nav #next { background: var(--orange); border-color: var(--orange); }
+  nav #next:hover { background: var(--mustard); border-color: var(--mustard); color: var(--brown); }
+  .dots { flex: 1; display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
+  .dots .grp { display: flex; gap: 3px; align-items: center; }
+  .dots .grp b { font-family: var(--pixel); font-size: 8px; margin-right: 4px; opacity: .6; }
+  .dots i { width: 10px; height: 10px; border: 2px solid var(--cream); cursor: pointer; transition: background .3s; }
+  .dots i.done { background: var(--mustard); border-color: var(--mustard); }
+  .dots i.now { background: var(--orange); border-color: var(--cream); transform: scale(1.3); }
 
-
-  @media (max-width: 720px) {
-    main { flex-direction: column-reverse; }
-    aside { width: 100%; max-height: 36vh; border-right: none; border-top: 1px solid var(--ink); }
-    header { padding: 10px 14px; }
-    header h1 { font-size: 26px; }
+  @media (max-width: 820px) {
+    #stage { flex-direction: column; padding: 16px 16px 8px; gap: 14px; overflow-y: auto; justify-content: flex-start; }
+    .frame { width: 100%; max-width: 520px; flex: none; padding: 8px 8px 40px; box-shadow: 6px 6px 0 var(--brown); }
+    .info { flex: none; width: 100%; max-width: 520px; max-height: none; }
+    .year { margin-top: 8px; } .year .yz { font-size: 42px; }
+    .title { min-height: 0; }
+    .title .zh, .title .q { font-size: 36px; }
+    nav { gap: 8px; padding: 0 10px; }
+    nav .lbl { display: none; }
+    .dots .grp b { display: none; }
   }
 </style>
 </head>
 <body>
-<header>
-  <div class="logo">哈</div>
-  <div>
-    <h1>哈佛传统地图 <span class="en-title">Harvard Traditions Map</span></h1>
-    <div class="sub">走一走、看一看：哈佛的五个地方 · A walking tour of five Harvard places</div>
+<div class="rays"></div>
+
+<!-- 首页 -->
+<section id="landing" class="screen on">
+  <div class="badge">★ 中文课期末项目 · FINAL PROJECT ★</div>
+  <div class="cam" id="cam">
+    <svg viewBox="0 0 280 180" aria-hidden="true">
+      <path d="M70 60 Q120 20 170 60" fill="none" stroke="#3b2a20" stroke-width="7" stroke-linecap="round"/>
+      <rect x="56" y="22" width="22" height="24" rx="4" fill="#3b2a20"/>
+      <rect x="74" y="18" width="78" height="34" rx="7" fill="#2f7f7a" stroke="#3b2a20" stroke-width="5"/>
+      <rect x="86" y="27" width="42" height="15" rx="3" fill="#1d2a33"/>
+      <rect x="40" y="52" width="170" height="104" rx="16" fill="#d9622b" stroke="#3b2a20" stroke-width="5"/>
+      <rect x="42" y="124" width="166" height="14" fill="#e9a93b"/>
+      <rect x="64" y="66" width="104" height="44" rx="7" fill="#f6ecd6" stroke="#3b2a20" stroke-width="4"/>
+      <g class="reel"><circle cx="92" cy="88" r="14" fill="#3b2a20"/><path d="M92 76V100M80 88H104M83 79L101 97M101 79L83 97" stroke="#f6ecd6" stroke-width="3"/><circle cx="92" cy="88" r="4" fill="#e9a93b"/></g>
+      <g class="reel"><circle cx="140" cy="88" r="14" fill="#3b2a20"/><path d="M140 76V100M128 88H152M131 79L149 97M149 79L131 97" stroke="#f6ecd6" stroke-width="3"/><circle cx="140" cy="88" r="4" fill="#e9a93b"/></g>
+      <rect x="106" y="94" width="20" height="6" fill="#3b2a20"/>
+      <circle class="rec" cx="190" cy="68" r="7" fill="#ff4a3d" stroke="#3b2a20" stroke-width="3"/>
+      <rect x="208" y="72" width="22" height="64" fill="#3b2a20"/>
+      <circle cx="244" cy="104" r="34" fill="#2f7f7a" stroke="#3b2a20" stroke-width="5"/>
+      <circle cx="244" cy="104" r="22" fill="#1d2a33" stroke="#e9a93b" stroke-width="3"/>
+      <circle cx="235" cy="95" r="6" fill="#ffffff88"/>
+      <text x="125" y="150" text-anchor="middle" font-family="Press Start 2P, monospace" font-size="9" fill="#3b2a20">HARVARD-CAM</text>
+    </svg>
   </div>
-</header>
-<main>
-  <aside id="list"><h2>路线 · 点击一站开始游览<br>Route · click a stop to begin</h2></aside>
-  <div id="map"></div>
-  <button class="reset" id="reset">↺ 全景 Overview</button>
-</main>
+  <h1><span class="zh">哈佛时光胶囊</span><span class="en">Harvard Time Capsule</span></h1>
+  <p>大学四年 · 四个地方 &nbsp;/&nbsp; Four years, four places</p>
+  <button class="big-btn" id="start">▶ 开始 START</button>
+  <div class="lensflash" id="lensflash"></div>
+  <div class="hint blink">按 → 键也可以 · or press →</div>
+</section>
+
+<!-- 地点 -->
+<section id="stage" class="screen">
+  <div class="frame" id="frame">
+    <div class="window">
+      <canvas id="pix"></canvas>
+      <div id="mapbox"><div id="map"></div></div>
+      <div class="vf" id="vf"><i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+        <span class="t rec"><b>●</b> REC</span><span class="t bat">▮▮▮▯</span>
+        <span class="t tc" id="tc">00:00:00</span><span class="t yr" id="vfyr"></span></div>
+      <div class="scan"></div>
+      <div class="flash" id="flash"></div>
+    </div>
+    <div class="caption"><span id="capL">对焦 FOCUS</span><span class="meter" id="meter"><i></i><i></i><i></i><i></i></span></div>
+  </div>
+  <div class="info" id="info"></div>
+</section>
+
+<!-- 结尾 -->
+<section id="end" class="screen">
+  <div class="badge">★ 录像结束 · END OF TAPE ★</div>
+  <h2>谢谢大家！</h2>
+  <div class="en">Thanks for traveling with us!</div>
+  <div class="recap" id="recap"></div>
+  <button class="big-btn" id="restart">↺ 再来一次 REPLAY</button>
+  <div class="credits">
+    照片 Photos: Lamont Library &amp; Grendel's Den by John Phelan (CC BY-SA 3.0 / CC BY 3.0); Quincy House by Pundit (CC BY-SA 3.0), via Wikimedia Commons.
+    Charles Hotel: illustration placeholder. 地图 Map: © <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> contributors.
+  </div>
+</section>
+
+<!-- 过场 -->
+<div id="warp"><div class="stripe"></div><div class="stripe"></div><div class="stripe"></div><div class="stripe"></div>
+  <div class="txt"><div class="w1" id="w1"></div><div class="w2" id="w2"></div><div class="w3" id="w3"></div></div>
+</div>
+
+<nav id="nav" class="hide">
+  <button id="home" title="首页 Home">⌂ <span class="lbl">首页</span></button>
+  <button id="back">◀ <span class="lbl">上一步 BACK</span></button>
+  <div class="dots" id="dots"></div>
+  <button id="next">下一步 NEXT ▶</button>
+</nav>
+
+<div class="vignette"></div>
+<div class="grain"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
-// 按步行路线排序
-const STOPS = [
-  { name: "安嫩伯格食堂", py: "Ānnènbógé shítáng", seal: "食", en: "Annenberg Hall",
-    where: "纪念堂内", whereEn: "Inside Memorial Hall", when: "大一全年", whenEn: "All of first year",
-    ll: [42.37595, -71.11530],
-    d: "安嫩伯格是大一新生的食堂，所有新生都在这里一起吃饭。高高的木头天花板和彩色玻璃窗，让人觉得好像走进了魔法学校。很多人大学里的第一个朋友就是在这里认识的。",
-    dEn: "Annenberg is the first-year dining hall, where every freshman eats together. Its soaring wooden ceiling and stained-glass windows feel like a school of magic, and it's where many students meet their first college friends." },
-  { name: "哈佛老园", py: "Hāfó lǎo yuán", seal: "老", en: "Old Yard",
-    where: "约翰·哈佛雕像一带", whereEn: "Around the John Harvard Statue", when: "全年 · 期末考试前夜", whenEn: "Year-round · the night before finals",
-    ll: [42.37460, -71.11700],
-    d: "老园是哈佛最古老的地方，大一新生大多住在这里。游客喜欢摸约翰·哈佛雕像的左脚求好运。每学期期末考试前夜，学生们会在这里绕圈奔跑、大声尖叫，这就是有名的“原始尖叫”。",
-    dEn: "The Old Yard is the oldest part of Harvard, and most first-years live here. Visitors rub the John Harvard statue's left foot for luck, and the night before finals each semester students run laps here screaming: the famous Primal Scream." },
-  { name: "哈佛新园", py: "Hāfó xīn yuán", seal: "新", en: "New Yard (Tercentenary Theatre)",
-    where: "怀德纳图书馆与纪念教堂之间", whereEn: "Between Widener Library and Memorial Church", when: "每年五月底毕业典礼", whenEn: "Commencement, late May",
-    ll: [42.37421, -71.11639],
-    d: "新园也叫“三百周年剧场”，北边是纪念教堂，南边是怀德纳图书馆。每年五月底，毕业典礼就在这片草坪上举行，毕业生穿着学位服和家人一起庆祝。旁边还有一块1936年中国校友赠送的石碑。",
-    dEn: "The New Yard, also called Tercentenary Theatre, sits between Memorial Church and Widener Library. Every late May, Commencement is held on this lawn as graduates celebrate with their families. Nearby stands a stele gifted by Chinese alumni in 1936." },
-  { name: "威克斯桥", py: "Wēikèsī qiáo", seal: "桥", en: "Weeks Footbridge",
-    where: "查尔斯河上", whereEn: "Over the Charles River", when: "全年 · 十月赛艇大赛", whenEn: "Year-round · Head of the Charles in October",
-    ll: [42.36848, -71.11814],
-    d: "这座红砖步行桥连接剑桥和奥尔斯顿。每年十月的查尔斯河赛艇大赛，桥上挤满了加油的观众。平时傍晚来这里看日落，河面上常常能看到划船的学生。",
-    dEn: "This brick footbridge connects Cambridge and Allston. During the Head of the Charles Regatta each October it's packed with cheering fans, and on ordinary evenings it's a favorite sunset spot with rowers gliding below." },
-  { name: "科学与工程综合楼", py: "kēxué yǔ gōngchéng zōnghé lóu", seal: "科", en: "Science and Engineering Complex (SEC)",
-    where: "奥尔斯顿校区", whereEn: "Allston campus", when: "2021年启用", whenEn: "Opened in 2021",
-    ll: [42.36312, -71.12630],
-    d: "SEC是哈佛工程与应用科学学院的新大楼，2021年启用，是世界上最环保的实验楼之一。很多学生每天坐校车或走过威克斯桥，到这里来上课。",
-    dEn: "The SEC is the new home of Harvard's engineering school, opened in 2021 and one of the most sustainable lab buildings in the world. Many students take the shuttle or walk across Weeks Bridge to get to class here." },
+/* =========================================================
+   地点资料 —— 想改文字、线索或照片，就改这里
+   img: 照片路径（放进 images/ 文件夹）；fx/fy: 裁剪焦点 0–1
+   ========================================================= */
+const PLACES = [
+  { zh: "拉蒙特图书馆", py: "Lāmàntè túshūguǎn", en: "Lamont Library", yz: "大一", ye: "Freshman Year",
+    img: "images/lamont.jpg", fx: .5, fy: .45, ll: [42.37282, -71.11547],
+    addr: "哈佛园东南角 · 11 Quincy Street",
+    clues: [
+      ["这里很安静……大部分时间。", "It's quiet here… most of the time."],
+      ["很多学生在这里熬夜学习。", "Lots of students pull all-nighters here."],
+      ["这里有很多很多书。", "There are lots and lots of books."],
+    ] },
+  { zh: "昆西楼", py: "Kūnxī lóu", en: "Quincy House", yz: "大二", ye: "Sophomore Year",
+    img: "images/quincy.jpg", fx: .5, fy: .4, ll: [42.37078, -71.11687],
+    addr: "河边宿舍区 · 58 Plympton Street",
+    clues: [
+      ["这是一个“家”。", "It's a kind of home."],
+      ["离查尔斯河不远。", "It's not far from the Charles River."],
+      ["高年级学生住在这里。", "Upperclassmen live here."],
+    ] },
+  { zh: "查尔斯酒店", py: "Chá'ěrsī jiǔdiàn", en: "The Charles Hotel", yz: "大三", ye: "Junior Year",
+    img: "images/charles-hotel.svg", fx: .5, fy: .5, ll: [42.37246, -71.12309],
+    addr: "哈佛广场西边 · 1 Bennett Street",
+    clues: [
+      ["爸爸妈妈来看你的时候，可能会住在这里。", "Where parents might stay when they visit."],
+      ["离哈佛广场只有几分钟。", "Just a few minutes from Harvard Square."],
+      ["大厅里挂着很多老被子。", "Old quilts hang in the lobby."],
+    ] },
+  { zh: "格伦德尔酒吧", py: "Gélúndé'ěr jiǔbā", en: "Grendel's Den", yz: "大四", ye: "Senior Year",
+    img: "images/grendels.jpg", fx: .5, fy: .5, ll: [42.37242, -71.12090],
+    addr: "肯尼迪公园旁 · 89 Winthrop Street",
+    clues: [
+      ["这里在地下。", "It's underground."],
+      ["名字来自一个古老的怪物。", "It's named after an ancient monster."],
+      ["饭菜便宜，学生很喜欢。", "Cheap eats that students love."],
+    ] },
 ];
+const NUM = ["一", "二", "三", "四", "五", "六"];
 
-const HOME = { center: [42.3730, -71.1185], zoom: 16 }; // 初始视图（随后自动适配所有站点）
+/* ---------- 步骤表：首页 → 每个地点 4 个清晰度 + 地图 → 结尾 ---------- */
+const STEPS = [{ type: "landing" }];
+PLACES.forEach((p, i) => {
+  for (let lvl = 0; lvl < 4; lvl++) STEPS.push({ type: "photo", i, lvl });
+  STEPS.push({ type: "map", i });
+});
+STEPS.push({ type: "end" });
 
-const map = L.map("map", { zoomControl: false, attributionControl: false }).setView(HOME.center, HOME.zoom);
-L.control.zoom({ zoomInTitle: "放大 Zoom in", zoomOutTitle: "缩小 Zoom out" }).addTo(map);
-L.control.attribution({ prefix: '<a href="https://leafletjs.com">Leaflet</a>' })
-  .addAttribution('&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 贡献者 contributors').addTo(map);
-L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(map);
+const BLOCKS = [10, 24, 60]; // 每一级横向像素块数（越小越模糊），第 4 级是原图
+const $ = (id) => document.getElementById(id);
+let cur = 0, busy = false;
 
-// 水墨虚线路线
-L.polyline(STOPS.map((s) => s.ll), { color: "#2b2622", weight: 3, opacity: .55, className: "route", lineCap: "round" }).addTo(map);
+/* ---------- 图片预加载 ---------- */
+const imgs = PLACES.map((p) => { const im = new Image(); im.src = p.img; return im; });
 
-const card = (s, i) => `
-  <div class="card">
-    <div class="body">
-    <div class="name">${s.name}</div>
-    <div class="py">${s.py}</div>
-    <div class="ename">${s.en}</div>
-    <div class="meta">
-      <span><b>地点 Place：</b>${s.where} · ${s.whereEn}</span>
-      <span><b>时间 When：</b>${s.when} · ${s.whenEn}</span>
-    </div>
-    <p>${s.d}</p>
-    <p class="en">${s.dEn}</p>
-    </div>
-    <div class="nav">
-      <button onclick="go(${i - 1})" ${i === 0 ? "disabled" : ""}>← 上一站 Prev</button>
-      <button onclick="go(${i + 1})" ${i === STOPS.length - 1 ? "disabled" : ""}>Next 下一站 →</button>
-    </div>
-  </div>`;
+/* ---------- 像素化画布 ---------- */
+const cv = $("pix"), ctx = cv.getContext("2d");
+const off = document.createElement("canvas"), octx = off.getContext("2d");
+let pixImg = null, blocks = BLOCKS[0], tween = null;
 
-const list = document.getElementById("list");
-const rows = [];
-const popups = [];
-const markers = STOPS.map((s, i) => {
-  const m = L.marker(s.ll, {
-    icon: L.divIcon({ className: "", iconSize: [40, 40], iconAnchor: [20, 20], popupAnchor: [0, -22],
-      html: `<div class="pin" id="pin${i}">${s.seal}<i>${i + 1}</i></div>` }),
-  }).addTo(map);
-  m.on("click", () => go(i));
-  popups.push(L.popup({ maxWidth: 270, minWidth: 230, autoPan: false, offset: [0, -2] })
-    .setLatLng(s.ll).setContent(card(s, i)));
+function sizeCanvas() {
+  const r = cv.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
+  cv.width = Math.max(1, Math.round(r.width * d)); cv.height = Math.max(1, Math.round(r.height * d));
+  draw();
+}
+new ResizeObserver(sizeCanvas).observe(cv);
 
-  const b = document.createElement("button");
-  b.className = "stop";
-  b.innerHTML = `<span class="no">${i + 1}</span><span class="seal-sm">${s.seal}</span>
-    <span><span class="name">${s.name}</span><span class="ename">${s.en}</span><span class="where">${s.where}</span></span>`;
-  b.onclick = () => go(i);
-  list.appendChild(b);
-  rows.push(b);
-  return m;
+function cover(c, im, w, h, fx = .5, fy = .5) {
+  const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height;
+  const s = Math.max(w / iw, h / ih), sw = w / s, sh = h / s;
+  c.drawImage(im, (iw - sw) * fx, (ih - sh) * fy, sw, sh, 0, 0, w, h);
+}
+function draw() {
+  if (!pixImg || !pixImg.complete || !pixImg.naturalWidth) return;
+  const W = cv.width, H = cv.height, p = PLACES[STEPS[cur].i ?? 0];
+  ctx.clearRect(0, 0, W, H);
+  if (blocks >= W) { ctx.imageSmoothingEnabled = true; cover(ctx, pixImg, W, H, p.fx, p.fy); return; }
+  const w = Math.max(2, Math.round(blocks)), h = Math.max(2, Math.round(w * H / W));
+  off.width = w; off.height = h; octx.imageSmoothingEnabled = true;
+  cover(octx, pixImg, w, h, p.fx, p.fy);
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(off, 0, 0, w, h, 0, 0, W, H);
+}
+function setBlocks(target, animate) {
+  cancelAnimationFrame(tween);
+  if (!animate) { blocks = target; draw(); return; }
+  const from = blocks, t0 = performance.now(), dur = 900;
+  const lf = Math.log(from), lt = Math.log(target);
+  const step = (t) => {
+    const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+    blocks = Math.exp(lf + (lt - lf) * e); draw();
+    if (k < 1) tween = requestAnimationFrame(step); else { blocks = target; draw(); }
+  };
+  tween = requestAnimationFrame(step);
+  $("flash").classList.remove("go"); void $("flash").offsetWidth; $("flash").classList.add("go");
+}
+const targetBlocks = (lvl) => (lvl >= 3 ? Math.max(cv.width, 4000) : BLOCKS[lvl]);
+
+/* ---------- 地图 ---------- */
+let map, pins = [];
+function initMap() {
+  if (map) return;
+  map = L.map("map", { zoomControl: true, attributionControl: false }).setView(PLACES[0].ll, 16);
+  L.control.attribution({ prefix: false }).addAttribution('© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>').addTo(map);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(map);
+  L.polyline(PLACES.map((p) => p.ll), { color: "#3b2a20", weight: 3, dashArray: "2 8", lineCap: "round", opacity: .7 }).addTo(map);
+  pins = PLACES.map((p, i) => L.marker(p.ll, {
+    icon: L.divIcon({ className: "", iconSize: [34, 34], iconAnchor: [17, 34], html: `<div class="pin" id="pin${i}"><span>${i + 1}</span></div>` }),
+  }).bindTooltip(`${p.zh} ${p.en}`, { direction: "top", offset: [0, -34] }).addTo(map));
+  new ResizeObserver(() => map.invalidateSize()).observe($("map"));
+}
+
+/* ---------- 进度点 ---------- */
+const dots = $("dots");
+PLACES.forEach((p, i) => {
+  const g = document.createElement("span"); g.className = "grp";
+  g.innerHTML = `<b>${i + 1}</b>`;
+  STEPS.forEach((s, k) => {
+    if (s.i === i) { const d = document.createElement("i"); d.dataset.k = k; d.title = `${p.zh} ${p.en}`; d.onclick = () => go(k); g.appendChild(d); }
+  });
+  dots.appendChild(g);
 });
 
-function go(i) {
-  if (i < 0 || i >= STOPS.length) return;
-  map.closePopup();
-  rows.forEach((r, j) => r.classList.toggle("on", j === i));
-  rows[i].scrollIntoView({ block: "nearest", behavior: "smooth" });
-  // 一次飞到最终位置：图章放在偏下方，给上面的卡片留出空间，打开卡片后地图不再移动
-  const Z = 18, H = map.getSize().y;
-  const cardMax = Math.max(150, Math.min(380, H - 130));
-  document.getElementById("map").style.setProperty("--card-max", cardMax + "px");
-  const markerY = Math.min(H - 30, cardMax + 105);        // 图章在地图里的纵向位置
-  const pt = map.project(STOPS[i].ll, Z).subtract([0, markerY - H / 2]);
-  map.flyTo(map.unproject(pt, Z), Z, { duration: 1.1 });
-  map.once("moveend", () => { map.openPopup(popups[i]); });
+/* ---------- 渲染每一步 ---------- */
+function show(id) { document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("on", s.id === id)); }
+
+function render(prev) {
+  const s = STEPS[cur], ps = STEPS[prev] || {};
+  $("nav").classList.toggle("hide", s.type === "landing");
+  $("back").disabled = cur === 0;
+  document.querySelectorAll(".dots i").forEach((d) => {
+    const k = +d.dataset.k; d.classList.toggle("now", k === cur); d.classList.toggle("done", k < cur);
+  });
+  $("next").innerHTML = nextLabel(s);
+
+  if (s.type === "landing") { show("landing"); $("cam").classList.remove("go"); $("lensflash").classList.remove("go"); return; }
+  if (s.type === "end") { show("end"); buildRecap(); return; }
+
+  show("stage");
+  const p = PLACES[s.i], newPlace = ps.i !== s.i || !["photo", "map"].includes(ps.type);
+  if (newPlace) {
+    $("frame").style.animation = "none"; void $("frame").offsetWidth; $("frame").style.animation = "";
+    pixImg = imgs[s.i]; tcStart = performance.now();
+    pixImg.complete ? sizeCanvas() : (pixImg.onload = sizeCanvas);
+    setBlocks(s.type === "map" ? targetBlocks(3) : BLOCKS[s.lvl], false);
+  }
+
+  const lvl = s.type === "map" ? 3 : s.lvl;
+  if (!newPlace && s.type === "photo") setBlocks(targetBlocks(lvl), true);
+  document.querySelectorAll("#meter i").forEach((m, k) => m.classList.toggle("on", k <= lvl));
+
+  $("vfyr").textContent = `${p.yz} ${p.ye.split(" ")[0].toUpperCase()}`;
+  $("vf").classList.toggle("off", s.type === "map");
+  // 地图显示/隐藏
+  const mb = $("mapbox");
+  if (s.type === "map") {
+    initMap();
+    $("capL").textContent = "地图 MAP";
+    requestAnimationFrame(() => {
+      mb.classList.add("on"); map.invalidateSize();
+      pins.forEach((m, k) => document.getElementById("pin" + k)?.classList.toggle("now", k === s.i));
+      map.setView(ps.type === "map" ? map.getCenter() : p.ll, 15, { animate: false });
+      setTimeout(() => map.flyTo(p.ll, 17, { duration: 1.4 }), 250);
+    });
+  } else {
+    mb.classList.remove("on");
+    $("capL").textContent = "对焦 FOCUS";
+  }
+
+  renderInfo(s, p, prev);
 }
 
-// 点击地图空白处 → 放大到该位置
-map.on("click", (e) => map.flyTo(e.latlng, Math.min(map.getZoom() + 2, 19), { duration: 0.8 }));
+function renderInfo(s, p, prev) {
+  const ps = STEPS[prev] || {};
+  const revealed = s.type === "map" || s.lvl >= 3;
+  const justRevealed = revealed && !(ps.i === s.i && (ps.type === "map" || ps.lvl >= 3));
+  const shown = s.type === "map" ? 3 : Math.min(s.lvl + 1, 3);
+  const prevShown = ps.i === s.i ? (ps.type === "map" ? 3 : Math.min(ps.lvl + 1, 3)) : 0;
 
-document.getElementById("reset").onclick = () => {
-  map.closePopup();
-  rows.forEach((r) => r.classList.remove("on"));
-  showAll(true);
-};
+  const title = revealed
+    ? `<div class="${justRevealed ? "reveal" : ""}"><div class="zh">${p.zh}</div><div class="py">${p.py}</div><div class="en">${p.en}</div></div>`
+    : `<div class="q">???</div><div class="guess">猜猜这是哪里？ &nbsp;Where are we?</div>`;
 
-function showAll(animate) {
-  const b = L.latLngBounds(STOPS.map((s) => s.ll));
-  animate ? map.flyToBounds(b, { padding: [40, 40], duration: 1 }) : map.fitBounds(b, { padding: [40, 40] });
+  const body = s.type === "map"
+    ? `<div class="addr reveal">📍 ${p.addr}<br>从照片到地图，我们找到了！<br><i>From photo to map — found it!</i></div>`
+    : `<ul class="clues">${p.clues.slice(0, shown).map((c, k) =>
+        `<li data-n="${k + 1}" style="${k < prevShown ? "animation:none" : ""}"><div class="c-zh">${c[0]}</div><div class="c-en">${c[1]}</div></li>`).join("")}</ul>`;
+
+  $("info").innerHTML = `
+    <span class="tag">第${NUM[s.i]}站 · STOP 0${s.i + 1}</span>
+    <div class="year"><small>我们的大学时光 · OUR COLLEGE YEARS</small><span class="yz">${p.yz}</span><span class="ye">${p.ye}</span></div>
+    <div class="title">${title}</div>
+    ${body}`;
 }
-showAll(false);
 
-// 如果页面加载时地图尺寸还是0（例如窗口还没展开），等有了真实尺寸再适配一次
-let touched = false;
-["pointerdown", "wheel"].forEach((ev) => document.addEventListener(ev, () => (touched = true), { once: true }));
-new ResizeObserver(() => {
-  map.invalidateSize();
-  if (!touched) showAll(false);
-}).observe(document.getElementById("map"));
+function nextLabel(s) {
+  if (s.type === "landing") return "开始 START ▶";
+  if (s.type === "photo") return s.lvl < 3 ? `更清楚 CLEARER ▶` : `看地图 MAP ▶`;
+  if (s.type === "map") return s.i < PLACES.length - 1 ? `下一站 NEXT STOP ▶` : `结束 FINISH ■`;
+  return "再来 REPLAY ↺";
+}
+
+function buildRecap() {
+  $("recap").innerHTML = PLACES.map((p, i) =>
+    `<button style="animation-delay:${i * .12}s" onclick="go(STEPS.findIndex(s => s.type==='map' && s.i===${i}))">
+      <img src="${p.img}" alt=""><b>${p.zh}</b><small>${p.yz} ${p.ye} · ${p.en}</small></button>`).join("");
+}
+
+/* ---------- 过场动画 ---------- */
+function warp(i, then) {
+  const p = PLACES[i];
+  $("w1").textContent = `第${NUM[i]}站 · STOP 0${i + 1}`;
+  $("w2").textContent = p.yz;
+  $("w3").textContent = p.ye.toUpperCase();
+  const w = $("warp"); w.classList.remove("on"); void w.offsetWidth; w.classList.add("on");
+  setTimeout(then, 650);               // 条纹盖满屏幕时切换内容
+  setTimeout(() => { w.classList.remove("on"); busy = false; }, 1750);
+}
+
+/* ---------- 导航 ---------- */
+function go(k) {
+  if (busy || k < 0 || k >= STEPS.length || k === cur) return;
+  const prev = cur, s = STEPS[k], ps = STEPS[prev];
+  const enteringPlace = (s.type === "photo" || s.type === "map") && ps.i !== s.i;
+  if (enteringPlace && k > prev) {
+    busy = true;
+    warp(s.i, () => { cur = k; render(prev); });
+  } else { cur = k; render(prev); }
+}
+function next() {
+  if (STEPS[cur].type === "end") return go(0);
+  if (STEPS[cur].type === "landing") {
+    if (busy) return;
+    busy = true;
+    $("cam").classList.add("go"); $("lensflash").classList.add("go");
+    setTimeout(() => { busy = false; go(1); }, 800);
+    return;
+  }
+  go(cur + 1);
+}
+
+$("start").onclick = next;
+$("next").onclick = next;
+$("back").onclick = () => go(cur - 1);
+$("home").onclick = () => go(0);
+$("restart").onclick = () => go(0);
+addEventListener("keydown", (e) => {
+  if (e.target.closest?.(".leaflet-container")) return;
+  if (["ArrowRight", " ", "Enter", "PageDown"].includes(e.key)) { e.preventDefault(); next(); }
+  if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); go(cur - 1); }
+  if (e.key === "Home") go(0);
+});
+
+// 取景器时间码
+let tcStart = performance.now();
+setInterval(() => {
+  const t = Math.floor((performance.now() - tcStart) / 1000);
+  $("tc").textContent = [t / 3600, (t / 60) % 60, t % 60].map((n) => String(Math.floor(n)).padStart(2, "0")).join(":");
+}, 500);
+render(0);
 </script>
 </body>
 </html>
