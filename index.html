@@ -84,10 +84,32 @@
   #warp .z { font-family: 'Noto Serif SC', serif; font-weight: 900; font-size: clamp(80px, 16vw, 160px); line-height: 1; }
   #warp .e { font-size: 18px; letter-spacing: 4px; text-transform: uppercase; margin-top: 12px; }
 
-  /* ---------- 结尾 ---------- */
-  #end { flex-direction: column; align-items: center; justify-content: center; gap: 22px; text-align: center; padding: 20px; }
-  .credits { position: absolute; bottom: 12px; left: 0; right: 0; font-size: 10px; color: var(--soft); padding: 0 16px; }
-  .credits a { color: inherit; }
+  /* ---------- 总地图 ---------- */
+  #overview { padding: 16px 20px 4px; }
+  #omap { flex: 1; border: 2px solid var(--ink); background: var(--bg); }
+  #omap .leaflet-tile-pane { filter: var(--mapf); }
+  .tagpin {
+    transform: translate(-50%, -100%); display: inline-block; white-space: nowrap; cursor: pointer;
+    font-family: 'Noto Serif SC', serif; font-weight: 900; font-size: 16px; padding: 4px 10px;
+    background: var(--accent); color: var(--panel); border: 2px solid var(--ink); border-radius: 999px; transition: transform .15s;
+  }
+  .tagpin::after { content: ""; position: absolute; left: 50%; bottom: -8px; margin-left: -6px; border: 6px solid transparent; border-top-color: var(--ink); border-bottom: 0; }
+  .tagpin:hover { transform: translate(-50%, -100%) scale(1.1); }
+  .leaflet-popup-content-wrapper { background: var(--panel); color: var(--ink); border: 2px solid var(--ink); border-radius: 6px; box-shadow: none; }
+  .leaflet-popup-tip { background: var(--ink); }
+  .leaflet-popup-content { margin: 10px; width: 220px !important; font-family: 'DM Mono', monospace; }
+  .pop img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; border: 2px solid var(--ink); }
+  .pop .y { margin-top: 8px; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--soft); }
+  .pop .n { font-family: 'Noto Serif SC', serif; font-weight: 900; font-size: 20px; line-height: 1.2; }
+  .pop .n small { display: block; font-family: 'DM Mono', monospace; font-weight: 400; font-size: 12px; color: var(--soft); }
+
+  /* 首页右上角的地图按钮 */
+  .mapbtn {
+    position: fixed; top: 18px; right: 18px; width: 48px; height: 48px; border-radius: 50%; cursor: pointer;
+    border: 2px solid var(--ink); background: var(--panel); display: grid; place-items: center; transition: transform .15s, background .15s;
+  }
+  .mapbtn:hover { transform: scale(1.08); background: var(--accent); color: var(--panel); }
+  .mapbtn svg { width: 22px; height: 22px; }
 
   /* ---------- 底部导航 ---------- */
   nav { position: fixed; left: 0; right: 0; bottom: 0; height: 64px; display: flex; align-items: center; gap: 12px; padding: 0 20px; z-index: 30; transition: transform .3s; }
@@ -137,6 +159,9 @@
   </div>
   <h1>哈佛时光胶囊<small>Harvard Time Capsule</small></h1>
   <button class="btn" id="start">Start</button>
+  <button class="mapbtn" id="tomap" title="地图 Map" aria-label="Map">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg>
+  </button>
 </section>
 
 <section id="stage" class="screen">
@@ -149,14 +174,7 @@
   <div class="info" id="info"></div>
 </section>
 
-<section id="end" class="screen">
-  <h1>谢谢<small>Thank you</small></h1>
-  <button class="btn" id="restart">Replay</button>
-  <div class="credits">
-    Photos: Quincy House by Pundit (CC BY-SA 3.0), Grendel's Den by John Phelan (CC BY 3.0), via Wikimedia Commons ·
-    Map © <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>
-  </div>
-</section>
+<section id="overview" class="screen"><div id="omap"></div></section>
 
 <div id="warp"><div class="z" id="wz"></div><div class="e" id="we"></div></div>
 
@@ -178,8 +196,8 @@ const PLACES = [
   { yz: "大一", ye: "Freshman Year", zh: "拉蒙特图书馆", en: "Lamont Library",
     img: "images/lamont-cafe.webp", fx: .5, fy: .5, ll: [42.37282, -71.11547],
     hints: ["Hint 1:", "Hint 2:", "Hint 3:"] },
-  { yz: "大二", ye: "Sophomore Year", zh: "昆西楼", en: "Quincy House",
-    img: "images/quincy.jpg", fx: .5, fy: .4, ll: [42.37078, -71.11687],
+  { yz: "大二", ye: "Sophomore Year", zh: "邓斯特楼", en: "Dunster House",
+    img: "images/dunster.webp", fx: .5, fy: .5, ll: [42.36860, -71.11590],
     hints: ["Hint 1:", "Hint 2:", "Hint 3:"] },
   { yz: "大三", ye: "Junior Year", zh: "查尔斯酒店", en: "The Charles Hotel",
     img: "images/charles-hotel.webp", fx: .5, fy: .5, ll: [42.37246, -71.12309],
@@ -195,9 +213,9 @@ PLACES.forEach((p, i) => {
   for (let lvl = 0; lvl < 4; lvl++) STEPS.push({ type: "photo", i, lvl });
   STEPS.push({ type: "map", i });
 });
-STEPS.push({ type: "end" });
+STEPS.push({ type: "overview" });
 
-const BLOCKS = [10, 24, 60]; // 横向像素块数，越小越模糊；第 4 级是原图
+const BLOCKS = [10, 24, 100]; // 横向像素块数，越小越模糊；第 4 级是原图
 const $ = (id) => document.getElementById(id);
 let cur = 0, busy = false;
 const imgs = PLACES.map((p) => { const im = new Image(); im.src = p.img; return im; });
@@ -257,6 +275,28 @@ function initMap() {
   new ResizeObserver(() => map.invalidateSize()).observe($("map"));
 }
 
+/* ---------- 总地图：四个地方，可以拖动、点击 ---------- */
+let omap;
+const allBounds = () => L.latLngBounds(PLACES.map((p) => p.ll)).pad(0.35);
+function showOverview() {
+  if (!omap) {
+    omap = L.map("omap", { attributionControl: false });
+    L.control.attribution({ prefix: false }).addAttribution(
+      '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · Photos: Grendel\'s Den by John Phelan (CC BY 3.0), Wikimedia Commons').addTo(omap);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(omap);
+    PLACES.forEach((p) => {
+      L.marker(p.ll, { icon: L.divIcon({ className: "", iconSize: [0, 0], html: `<div class="tagpin">${p.yz}</div>` }) })
+        .bindPopup(`<div class="pop"><img src="${p.img}" alt=""><div class="y">${p.ye}</div><div class="n">${p.zh}<small>${p.en}</small></div></div>`,
+          { offset: [0, -34], autoPanPadding: [30, 30] })
+        .on("click", function () { omap.flyTo(p.ll, Math.max(omap.getZoom(), 17), { duration: .8 }); })
+        .addTo(omap);
+    });
+    new ResizeObserver(() => omap.invalidateSize()).observe($("omap"));
+  }
+  omap.closePopup();
+  requestAnimationFrame(() => { omap.invalidateSize(); omap.fitBounds(allBounds()); });
+}
+
 /* ---------- 进度点 ---------- */
 PLACES.forEach((p, i) => {
   const g = document.createElement("span");
@@ -266,6 +306,8 @@ PLACES.forEach((p, i) => {
   });
   $("dots").appendChild(g);
 });
+{ const g = document.createElement("span"), d = document.createElement("i");
+  d.dataset.k = STEPS.length - 1; d.title = "Map"; d.onclick = () => go(STEPS.length - 1); g.appendChild(d); $("dots").appendChild(g); }
 
 /* ---------- 渲染 ---------- */
 function show(id) { document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("on", s.id === id)); }
@@ -274,13 +316,13 @@ function render(prev) {
   const s = STEPS[cur], ps = STEPS[prev] || {};
   $("nav").classList.toggle("hide", s.type === "landing");
   $("back").disabled = cur === 0;
-  $("next").disabled = s.type === "end";
+  $("next").disabled = s.type === "overview";
   document.querySelectorAll(".dots i").forEach((d) => {
     const k = +d.dataset.k; d.classList.toggle("now", k === cur); d.classList.toggle("done", k < cur);
   });
 
   if (s.type === "landing") { show("landing"); $("cam").classList.remove("go"); return; }
-  if (s.type === "end") { show("end"); return; }
+  if (s.type === "overview") { show("overview"); showOverview(); return; }
 
   show("stage");
   const p = PLACES[s.i], newPlace = ps.i !== s.i || !["photo", "map"].includes(ps.type);
@@ -338,13 +380,17 @@ function next() {
 }
 $("start").onclick = next;
 $("next").onclick = next;
-$("back").onclick = () => go(cur - 1);
+let backTo = null; // 从首页直接进地图时，Back 回到首页
+$("back").onclick = () => {
+  const t = STEPS[cur].type === "overview" ? backTo : null;
+  backTo = null; go(t ?? cur - 1);
+};
+$("tomap").onclick = () => { backTo = 0; go(STEPS.length - 1); };
 $("home").onclick = () => go(0);
-$("restart").onclick = () => go(0);
 addEventListener("keydown", (e) => {
   if (e.target.closest?.(".leaflet-container")) return;
   if (["ArrowRight", " ", "Enter", "PageDown"].includes(e.key)) { e.preventDefault(); next(); }
-  if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); go(cur - 1); }
+  if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); $("back").click(); }
 });
 render(0);
 </script>
