@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>哈佛时光胶囊 Harvard Time Capsule</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -16,10 +16,10 @@
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; overflow: hidden; }
   body { font-family: 'DM Mono', 'Noto Serif SC', monospace; color: var(--ink); background: var(--bg); transition: background .4s, color .4s; }
-  button { font: inherit; color: inherit; }
+  button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
   .serif { font-family: 'Noto Serif SC', serif; }
 
-  .screen { position: fixed; inset: 0 0 64px; display: none; }
+  .screen { position: fixed; inset: 0 0 calc(64px + env(safe-area-inset-bottom)); display: none; }
   .screen.on { display: flex; }
 
   /* ---------- 首页 ---------- */
@@ -112,7 +112,7 @@
   .mapbtn svg { width: 22px; height: 22px; }
 
   /* ---------- 底部导航 ---------- */
-  nav { position: fixed; left: 0; right: 0; bottom: 0; height: 64px; display: flex; align-items: center; gap: 12px; padding: 0 20px; z-index: 30; transition: transform .3s; }
+  nav { position: fixed; left: 0; right: 0; bottom: 0; height: calc(64px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom) !important; display: flex; align-items: center; gap: 12px; padding: 0 20px; z-index: 30; transition: transform .3s; }
   nav.hide { transform: translateY(100%); }
   nav button { cursor: pointer; background: none; border: 2px solid var(--ink); border-radius: 999px; padding: 8px 18px; font-size: 14px; }
   nav button:hover:not(:disabled) { background: var(--ink); color: var(--bg); }
@@ -125,15 +125,40 @@
   .dots i.now { opacity: 1; background: var(--accent); transform: scale(1.5); }
 
 
+  /* ---------- 手机 ---------- */
+  .count { display: none; font-size: 13px; color: var(--soft); flex: 1; text-align: center; }
   @media (max-width: 820px) {
-    #stage { flex-direction: column; padding: 56px 16px 8px; gap: 20px; overflow-y: auto; justify-content: flex-start; }
+    #stage { flex-direction: column; align-items: center; padding: max(16px, env(safe-area-inset-top)) 16px 12px; gap: 18px; overflow-y: auto; justify-content: flex-start; }
     .frame { width: 100%; max-width: 560px; flex: none; }
-    .info { flex: none; width: 100%; max-width: 560px; }
+    .info { flex: none; width: 100%; max-width: 560px; min-width: 0; }
     .yr { font-size: 44px; }
-    .hints { margin-top: 18px; }
-    .name { margin-top: 18px; font-size: 28px; }
-    nav { padding: 0 10px; gap: 8px; }
+    .yr small { font-size: 12px; margin-top: 6px; }
+    .hints { margin-top: 16px; gap: 10px; }
+    .hints li { font-size: 15px; }
+    .name { margin-top: 16px; font-size: 28px; }
+    nav { padding: 0 12px; gap: 8px; }
     nav .lbl { display: none; }
+    nav button { min-width: 44px; min-height: 44px; padding: 8px 14px; }
+    nav #next { padding: 8px 20px; }
+    .dots { display: none; }
+    .count { display: block; }
+    #overview { padding: 8px 8px 0; }
+    .mapbtn { top: max(14px, env(safe-area-inset-top)); right: 14px; }
+    .cam { width: 180px; }
+    .vf { inset: 8px; font-size: 11px; } .vf i { width: 16px; height: 16px; } .vf .rec { left: 24px; top: 2px; }
+  }
+  /* 手机横屏：照片和文字并排 */
+  @media (max-width: 920px) and (max-height: 500px) and (orientation: landscape) {
+    #stage { flex-direction: row; align-items: center; justify-content: center; padding: 10px 16px; gap: 20px; }
+    .frame { width: auto; height: 100%; max-width: 62vw; }
+    .info { flex: 1 1 auto; max-width: 300px; overflow-y: auto; max-height: 100%; }
+    .yr { font-size: 34px; }
+    .hints { margin-top: 10px; gap: 6px; }
+    .name { margin-top: 10px; font-size: 22px; }
+    nav { height: calc(52px + env(safe-area-inset-bottom)); }
+    .screen { inset: 0 0 calc(52px + env(safe-area-inset-bottom)); }
+    #landing { inset: 0; gap: 10px; }
+    .cam { width: 120px; }
   }
 </style>
 </head>
@@ -181,7 +206,7 @@
 <nav id="nav" class="hide">
   <button id="home" title="Home">⌂</button>
   <button id="back">◀ <span class="lbl">Back</span></button>
-  <div class="dots" id="dots"></div>
+  <div class="dots" id="dots"></div><div class="count" id="count"></div>
   <button id="next">Next ▶</button>
 </nav>
 
@@ -317,6 +342,7 @@ function render(prev) {
   $("nav").classList.toggle("hide", s.type === "landing");
   $("back").disabled = cur === 0;
   $("next").innerHTML = s.type === "overview" ? "Exit ✕" : "Next ▶";
+  $("count").textContent = s.type === "overview" ? "Map" : s.i != null ? `${s.i + 1} / ${PLACES.length}` : "";
   document.querySelectorAll(".dots i").forEach((d) => {
     const k = +d.dataset.k; d.classList.toggle("now", k === cur); d.classList.toggle("done", k < cur);
   });
@@ -388,6 +414,19 @@ $("back").onclick = () => {
 };
 $("tomap").onclick = () => { backTo = 0; go(STEPS.length - 1); };
 $("home").onclick = () => go(0);
+// 手机：在照片上左右滑动 = 下一步 / 上一步（地图上不触发，地图可以拖动）
+let tx = null, ty = null;
+$("stage").addEventListener("touchstart", (e) => {
+  if (e.target.closest(".leaflet-container") || e.touches.length > 1) { tx = null; return; }
+  tx = e.touches[0].clientX; ty = e.touches[0].clientY;
+}, { passive: true });
+$("stage").addEventListener("touchend", (e) => {
+  if (tx == null) return;
+  const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+  tx = null;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) dx < 0 ? next() : $("back").click();
+}, { passive: true });
+
 addEventListener("keydown", (e) => {
   if (e.target.closest?.(".leaflet-container")) return;
   if (["ArrowRight", " ", "Enter", "PageDown"].includes(e.key)) { e.preventDefault(); next(); }
