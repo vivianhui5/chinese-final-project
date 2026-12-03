@@ -73,7 +73,8 @@
   .yr { font-family: 'Noto Serif SC', serif; font-weight: 900; font-size: 64px; line-height: 1; color: var(--accent); }
   .yr small { display: block; font-family: 'DM Mono', monospace; font-weight: 400; font-size: 14px; letter-spacing: 3px; text-transform: uppercase; color: var(--soft); margin-top: 10px; }
   .hints { list-style: none; padding: 0; margin: 32px 0 0; display: grid; gap: 14px; }
-  .hints li { font-size: 16px; padding-left: 14px; border-left: 3px solid var(--accent2); animation: fade .4s ease both; }
+  .hints li { font-family: 'Noto Serif SC', serif; font-size: 18px; line-height: 1.6; padding-left: 14px; border-left: 3px solid var(--accent2); animation: fade .4s ease both; }
+  .hints .py { font-family: 'DM Mono', monospace; font-size: .72em; color: var(--soft); margin: 0 3px; white-space: nowrap; }
   .name { margin-top: 32px; font-family: 'Noto Serif SC', serif; font-weight: 900; font-size: 34px; line-height: 1.15; animation: fade .5s ease both; }
   .name small { display: block; font-family: 'DM Mono', monospace; font-weight: 400; font-size: 15px; color: var(--soft); margin-top: 4px; }
 
@@ -134,7 +135,7 @@
     .yr { font-size: 44px; }
     .yr small { font-size: 12px; margin-top: 6px; }
     .hints { margin-top: 16px; gap: 10px; }
-    .hints li { font-size: 15px; }
+    .hints li { font-size: 17px; }
     .name { margin-top: 16px; font-size: 28px; }
     nav { padding: 0 12px; gap: 8px; }
     nav .lbl { display: none; }
@@ -221,30 +222,30 @@ const PLACES = [
   { yz: "大一", ye: "Freshman Year", zh: "拉蒙特咖啡馆", en: "Lamont Café",
     img: "images/lamont-cafe.webp", fx: .5, fy: .5, ll: [42.37282, -71.11547],
     hints: [
-      "Its location is associated with a building that opened in 1949 and was specifically designed to serve undergraduate students.",
-      "Students can use their Harvard Board Plus here.",
-      "Look inside Lamont Library for this spot, where students can grab coffee and snacks between study sessions.",
+      "这栋楼是1949年开放的。",
+      "学生可以在这儿用 Board Plus 买咖啡、抹茶和小吃。",
+      "这里在一个一天24小时都开放的图书馆里。很多学生在那里学习，一整晚都不睡觉。",
     ] },
   { yz: "大二", ye: "Sophomore Year", zh: "邓斯特楼", en: "Dunster House",
     img: "images/dunster.webp", fx: .5, fy: .5, ll: [42.36860, -71.11590],
     hints: [
-      "Its namesake was Harvard's very first president, serving from 1640 to 1654.",
-      "Students typically become affiliated with this place after their freshman year.",
-      "It's one of Harvard's undergraduate residential houses, located along the Charles River.",
+      "这里和哈佛第一位校长 (xiàozhǎng, president) 同名。",
+      "在这里可以打壁球 (bìqiú, squash)。",
+      "这是哈佛的一个宿舍。它的吉祥物是一只驼鹿 (tuólù, moose)。",
     ] },
   { yz: "大三", ye: "Junior Year", zh: "查尔斯酒店", en: "The Charles Hotel",
     img: "images/charles-hotel.webp", fx: .5, fy: .5, ll: [42.37246, -71.12309],
     hints: [
-      "Its name is shared with one of the most recognizable natural landmarks in Cambridge.",
-      "It's a popular destination for people visiting Harvard from outside the area.",
-      "It's an upscale hotel in Harvard Square, just steps from Harvard Yard.",
+      "达赖喇嘛 (Dálài lǎma, Dalai Lama) 以前在这里住过。",
+      "你可以在这里的 Henrietta’s Table 或 Bar Enza 吃饭。",
+      "它的名字和一条河的名字一样。",
     ] },
   { yz: "大四", ye: "Senior Year", zh: "格伦德尔酒吧", en: "Grendel's Den",
     img: "images/grendels.jpg", fx: .5, fy: .5, ll: [42.37242, -71.12090],
     hints: [
-      "Its name comes from a famous monster in an Old English epic.",
-      "It's a popular place for people looking to unwind and socialize.",
-      "It's a basement bar and restaurant on JFK Street in Harvard Square.",
+      "这里的名字来自一个古老 (gǔlǎo, ancient) 的英文故事。故事里有一个很有名的怪物 (guàiwu, monster)。",
+      "很多学生喜欢星期三来这里。",
+      "这是哈佛广场的一家餐厅，也是一家酒吧，在地下室。",
     ] },
 ];
 
@@ -390,7 +391,7 @@ function render(prev) {
   // 右侧文字：年级 + 提示 + 揭晓名字
   const prevLvl = ps.i === s.i ? (ps.type === "map" ? 3 : ps.lvl) : -1;
   const hints = p.hints.slice(0, Math.min(lvl + 1, 3))
-    .map((h, k) => `<li style="${k <= prevLvl ? "animation:none" : ""}">${h}</li>`).join("");
+    .map((h, k) => `<li style="${k <= prevLvl ? "animation:none" : ""}">${h.replace(/ ?\(([^)]+)\) ?/g, '<span class="py">($1)</span>')}</li>`).join("");
   const name = lvl >= 3 ? `<div class="name" style="${prevLvl >= 3 ? "animation:none" : ""}">${p.zh}<small>${p.en}</small></div>` : "";
   $("info").innerHTML = `<div class="yr">${p.yz}<small>${p.ye}</small></div><ul class="hints">${hints}</ul>${name}`;
 }
