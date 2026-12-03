@@ -218,18 +218,34 @@
    img: 照片路径（images/ 文件夹）；fx/fy: 裁剪焦点 0–1
    ========================================================= */
 const PLACES = [
-  { yz: "大一", ye: "Freshman Year", zh: "拉蒙特图书馆", en: "Lamont Library",
+  { yz: "大一", ye: "Freshman Year", zh: "拉蒙特咖啡馆", en: "Lamont Café",
     img: "images/lamont-cafe.webp", fx: .5, fy: .5, ll: [42.37282, -71.11547],
-    hints: ["Hint 1:", "Hint 2:", "Hint 3:"] },
+    hints: [
+      "Its location is associated with a building that opened in 1949 and was specifically designed to serve undergraduate students.",
+      "Students can use their Harvard Board Plus here.",
+      "Look inside Lamont Library for this spot, where students can grab coffee and snacks between study sessions.",
+    ] },
   { yz: "大二", ye: "Sophomore Year", zh: "邓斯特楼", en: "Dunster House",
     img: "images/dunster.webp", fx: .5, fy: .5, ll: [42.36860, -71.11590],
-    hints: ["Hint 1:", "Hint 2:", "Hint 3:"] },
+    hints: [
+      "Its namesake was Harvard's very first president, serving from 1640 to 1654.",
+      "Students typically become affiliated with this place after their freshman year.",
+      "It's one of Harvard's undergraduate residential houses, located along the Charles River.",
+    ] },
   { yz: "大三", ye: "Junior Year", zh: "查尔斯酒店", en: "The Charles Hotel",
     img: "images/charles-hotel.webp", fx: .5, fy: .5, ll: [42.37246, -71.12309],
-    hints: ["Hint 1:", "Hint 2:", "Hint 3:"] },
+    hints: [
+      "Its name is shared with one of the most recognizable natural landmarks in Cambridge.",
+      "It's a popular destination for people visiting Harvard from outside the area.",
+      "It's an upscale hotel in Harvard Square, just steps from Harvard Yard.",
+    ] },
   { yz: "大四", ye: "Senior Year", zh: "格伦德尔酒吧", en: "Grendel's Den",
     img: "images/grendels.jpg", fx: .5, fy: .5, ll: [42.37242, -71.12090],
-    hints: ["Hint 1:", "Hint 2:", "Hint 3:"] },
+    hints: [
+      "Its name comes from a famous monster in an Old English epic.",
+      "It's a popular place for people looking to unwind and socialize.",
+      "It's a basement bar and restaurant on JFK Street in Harvard Square.",
+    ] },
 ];
 
 /* ---------- 步骤：首页 → 每个地点 4 个清晰度 + 地图 → 结尾 ---------- */
